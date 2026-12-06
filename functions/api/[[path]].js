@@ -48,7 +48,17 @@ const int = (v, min, max, dflt) => {
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : dflt;
 };
 
-export async function onRequest({ request, env, params }) {
+export async function onRequest(ctx) {
+  try {
+    return await handle(ctx);
+  } catch (e) {
+    const msg = String((e && e.message) || e);
+    const hint = /no such table/i.test(msg) ? ' Run schema.sql in the D1 database Console.' : '';
+    return json({ error: 'Server error: ' + msg + hint }, 500);
+  }
+}
+
+async function handle({ request, env, params }) {
   const parts = params.path || [];
   const method = request.method;
 
