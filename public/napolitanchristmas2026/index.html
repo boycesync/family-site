@@ -64,6 +64,11 @@
   .side li:first-child { border-top:none; }
   .side li .who { flex:1; min-width:0; }
   .side li .note { display:block; color:var(--muted); font-size:.82rem; }
+  .side li .party { font-family:var(--serif); color:var(--green); }
+  .side li .members { display:block; font-size:.9rem; }
+  .names { display:grid; gap:6px; }
+  .name-row { display:flex; gap:4px; align-items:center; }
+  .add-name { justify-self:start; padding-left:0; }
   .side .none { color:var(--muted); font-size:.9rem; padding:6px 0 12px; }
   .side button.green { width:100%; }
   .details { margin-top:18px; padding-top:14px; border-top:2px solid var(--gold); }
@@ -257,38 +262,89 @@ function groupDialog(group) {
   if (group) dlg.querySelector('.row').insertAdjacentElement('beforebegin', h('div', { class: 'hint' }, 'Deleting a group keeps its tasks — they just move to “Other”.'));
 }
 
-function attendeeDialog(person) {
-  openForm({
-    title: person ? 'Edit RSVP' : 'Ci sarò! — I\'m coming',
-    fields: [
-      { name: 'name', label: 'Your name', required: true, value: person ? person.name : savedName(), max: 60, placeholder: 'e.g. The Russo family' },
-      { name: 'guests', label: 'How many people in your party?', type: 'number', min: 1, maxNum: 50, value: person?.guests ?? 1, hint: 'Count yourself too.' },
-      { name: 'note', label: 'Note (optional)', max: 200, value: person?.note, placeholder: 'e.g. arriving late, 2 kids' },
-    ],
-    submit: person ? 'Save' : 'Count us in!',
-    onSubmit: async (v) => {
-      if (!person) saveName(v.name.trim());
-      if (person) await api('attendees/' + person.id, 'PATCH', v); else await api('attendees', 'POST', v);
-    },
-    onDelete: person && (() => api('attendees/' + person.id, 'DELETE')),
-    deleteLabel: 'Remove',
-  });
+// Names in a party; older RSVPs saved only a party size, so fall back to the party name.
+const partyNames = (p) => (p.members && p.members.length ? p.members : [p.name]);
+const partySize = (p) => (p.members && p.members.length ? p.members.length : p.guests);
+
+function attendeeDialog(party) {
+  const err = h('div', { class: 'err' });
+  const list = h('div', { class: 'names' });
+  const addName = (value = '') => {
+    const input = h('input', { maxlength: 60, placeholder: 'Full name', 'aria-label': 'Name' });
+    input.value = value;
+    const row = h('div', { class: 'name-row' }, input,
+      h('button', { type: 'button', class: 'x', title: 'Remove', 'aria-label': 'Remove this name', onclick: () => {
+        if (list.children.length > 1) row.remove(); else input.value = '';
+      } }, '×'));
+    list.append(row);
+    return input;
+  };
+  let initial = party ? partyNames(party) : [savedName()];
+  if (party && !(party.members && party.members.length)) {
+    // older RSVP with only a count: leave blank rows to fill in the rest of the names
+    for (let i = 1; i < party.guests; i++) initial = [...initial, ''];
+  }
+  initial.forEach((n) => addName(n));
+  const partyName = h('input', { maxlength: 60, placeholder: 'e.g. The Russo family' });
+  partyName.value = party && party.members && party.members.length ? party.name : '';
+  const note = h('input', { maxlength: 200, placeholder: 'e.g. arriving late, allergies' });
+  note.value = party?.note || '';
+  const submitBtn = h('button', { class: 'primary', type: 'submit' }, party ? 'Save' : 'Count us in!');
+
+  const form = h('form', { onsubmit: async (e) => {
+    e.preventDefault(); err.textContent = '';
+    const members = [...list.querySelectorAll('input')].map((i) => i.value.trim()).filter(Boolean);
+    if (!members.length) { err.textContent = 'Add at least one name.'; return; }
+    submitBtn.disabled = true;
+    const body = { name: partyName.value.trim(), members, note: note.value };
+    try {
+      if (party) await api('attendees/' + party.id, 'PATCH', body);
+      else { saveName(members[0]); await api('attendees', 'POST', body); }
+      dlg.close(); await load();
+    } catch (ex) { if (ex.message !== 'auth') err.textContent = ex.message; }
+    submitBtn.disabled = false;
+  } },
+    h('h2', {}, party ? 'Edit RSVP' : 'Ci sarò! — We\'re coming'),
+    h('label', {}, 'Everyone coming in your party', list,
+      h('button', { type: 'button', class: 'link add-name', onclick: () => addName().focus() }, '+ Add another person'),
+      h('span', { class: 'hint' }, 'One name per person, including yourself, so we know exactly who is coming.')),
+    h('label', {}, 'Party name (optional)', partyName, h('span', { class: 'hint' }, 'Groups everyone together, like a family name.')),
+    h('label', {}, 'Note (optional)', note),
+    err,
+    h('div', { class: 'row' },
+      party && h('button', { type: 'button', class: 'danger', onclick: async () => {
+        if (!confirm('Remove this whole party from the list?')) return;
+        try { await api('attendees/' + party.id, 'DELETE'); dlg.close(); await load(); } catch (ex) { err.textContent = ex.message; }
+      } }, 'Remove'),
+      h('button', { type: 'button', onclick: () => dlg.close() }, 'Cancel'),
+      submitBtn));
+  dlg.replaceChildren(form);
+  dlg.showModal();
+  const first = list.querySelector('input'); if (first && !first.value) first.focus();
 }
 
 function sidebar() {
-  const people = state.attendees || [];
-  const total = people.reduce((n, p) => n + p.guests, 0);
+  const parties = state.attendees || [];
+  const total = parties.reduce((n, p) => n + partySize(p), 0);
   return h('aside', { class: 'side', 'aria-label': 'Attendees' },
     h('h2', {}, 'Chi viene?'),
     h('p', { class: 'sub' }, 'Who\'s coming'),
     h('div', { class: 'headcount' }, h('b', {}, String(total)), h('span', {}, total === 1 ? 'person coming' : 'people coming')),
-    people.length
-      ? h('ul', {}, people.map((p) =>
-          h('li', {},
-            h('span', { class: 'who' }, p.name, p.guests > 1 ? ` ×${p.guests}` : '', p.note && h('span', { class: 'note' }, p.note)),
-            h('button', { class: 'link', title: 'Edit', 'aria-label': 'Edit ' + p.name, onclick: () => attendeeDialog(p) }, 'Edit'))))
+    parties.length
+      ? h('ul', {}, parties.map((p) => {
+          const names = partyNames(p);
+          const grouped = p.members && p.members.length > 1;
+          const missing = !(p.members && p.members.length) && p.guests > 1 ? p.guests - 1 : 0;
+          return h('li', {},
+            h('span', { class: 'who' },
+              grouped ? h('b', { class: 'party' }, p.name || names[0] + '\'s party') : names[0],
+              grouped && h('span', { class: 'members' }, names.join(', ')),
+              missing > 0 && h('span', { class: 'note' }, `+${missing} more (names needed)`),
+              p.note && h('span', { class: 'note' }, p.note)),
+            h('button', { class: 'link', title: 'Edit', 'aria-label': 'Edit ' + (p.name || names[0]), onclick: () => attendeeDialog(p) }, 'Edit'));
+        }))
       : h('div', { class: 'none' }, 'No RSVPs yet. Be the first!'),
-    h('button', { class: 'green', onclick: () => attendeeDialog() }, '+ I\'m coming'),
+    h('button', { class: 'green', onclick: () => attendeeDialog() }, '+ We\'re coming'),
     eventDetails());
 }
 

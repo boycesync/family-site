@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS attendees (
   name TEXT NOT NULL,
   guests INTEGER NOT NULL DEFAULT 1, -- people in this party, including the person signing up
   note TEXT DEFAULT '',
+  members TEXT NOT NULL DEFAULT '[]', -- JSON list of every person's name in the party
   created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 

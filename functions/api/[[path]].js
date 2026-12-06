@@ -109,6 +109,11 @@ async function handle({ request, env, params }) {
         )`
       )
       .run();
+    // Added later: every person's name in the party, stored as a JSON list
+    const cols = await db.prepare('PRAGMA table_info(attendees)').all();
+    if (!cols.results.some((c) => c.name === 'members')) {
+      await db.prepare("ALTER TABLE attendees ADD COLUMN members TEXT NOT NULL DEFAULT '[]'").run();
+    }
     attendeesReady = true;
   }
 
@@ -118,9 +123,14 @@ async function handle({ request, env, params }) {
       db.prepare('SELECT id, name FROM task_groups ORDER BY id'),
       db.prepare('SELECT id, group_id, title, notes, needed FROM tasks ORDER BY id'),
       db.prepare('SELECT id, task_id, name, qty, note FROM signups ORDER BY id'),
-      db.prepare('SELECT id, name, guests, note FROM attendees ORDER BY id'),
+      db.prepare('SELECT id, name, guests, note, members FROM attendees ORDER BY id'),
     ]);
-    return json({ groups: g.results, tasks: t.results, signups: s.results, attendees: at.results });
+    const attendees = at.results.map((r) => {
+      let members = [];
+      try { members = JSON.parse(r.members || '[]'); } catch {}
+      return { ...r, members: Array.isArray(members) ? members : [] };
+    });
+    return json({ groups: g.results, tasks: t.results, signups: s.results, attendees });
   }
 
   // ---- Groups ----
@@ -204,17 +214,23 @@ async function handle({ request, env, params }) {
 
   // ---- Attendees ----
   if (a === 'attendees') {
-    const name = clean(body.name, 60);
-    const guests = int(body.guests, 1, 50, 1);
+    const members = (Array.isArray(body.members) ? body.members : []).map((m) => clean(m, 60)).filter(Boolean).slice(0, 30);
+    const name = clean(body.name, 60) || members[0] || '';
+    const guests = members.length;
     const note = clean(body.note, 200);
+    if ((method === 'POST' || method === 'PATCH') && !members.length) return json({ error: 'Add at least one name' }, 400);
     if (!id && method === 'POST') {
-      if (!name) return json({ error: 'Your name is required' }, 400);
-      const r = await db.prepare('INSERT INTO attendees (name, guests, note) VALUES (?,?,?)').bind(name, guests, note).run();
+      const r = await db
+        .prepare('INSERT INTO attendees (name, guests, note, members) VALUES (?,?,?,?)')
+        .bind(name, guests, note, JSON.stringify(members))
+        .run();
       return json({ id: r.meta.last_row_id });
     }
     if (id && method === 'PATCH') {
-      if (!name) return json({ error: 'Your name is required' }, 400);
-      await db.prepare('UPDATE attendees SET name=?, guests=?, note=? WHERE id=?').bind(name, guests, note, num).run();
+      await db
+        .prepare('UPDATE attendees SET name=?, guests=?, note=?, members=? WHERE id=?')
+        .bind(name, guests, note, JSON.stringify(members), num)
+        .run();
       return json({ ok: true });
     }
     if (id && method === 'DELETE') {

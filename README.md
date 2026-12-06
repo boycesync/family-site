@@ -1,6 +1,6 @@
 # Family Christmas Party Sign-Up
 
-A shared sign-up sheet. Anyone with the family password can add groups and tasks, and sign up as themselves or for multiple spots. A sidebar shows who's coming: people RSVP with their party size, and the page keeps a running headcount. Runs entirely on Cloudflare (Pages + Functions + D1), free tier is plenty.
+A shared sign-up sheet. Anyone with the family password can add groups and tasks, and sign up as themselves or for multiple spots. A sidebar shows who's coming: people RSVP with the name of everyone in their party, and the page keeps a running headcount. Runs entirely on Cloudflare (Pages + Functions + D1), free tier is plenty.
 
 ```
 public/index.html                         landing page (boycesync.com)
