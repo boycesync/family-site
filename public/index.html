@@ -43,6 +43,7 @@
   .card b { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-top:4px; font-size:1.2rem; font-weight:500; }
   .card b span { color:var(--cyan); transition:transform .2s; }
   .card:hover b span { transform:translateX(4px); }
+  @media (max-width:600px) { .links { flex-direction:column; align-items:stretch; max-width:340px; } }
   footer { position:fixed; bottom:16px; left:0; right:0; text-align:center; z-index:1; font:400 .75rem "JetBrains Mono",monospace; color:#4d5478; }
   @media (prefers-reduced-motion:reduce) { * { animation:none !important; } }
 </style>
@@ -55,6 +56,8 @@
     <p>Small tools and projects that keep everyone in sync.</p>
     <nav class="links" aria-label="Projects">
       <a class="card" href="/rollingroakians/"><small>Bowling league</small><b>Rolling Roakians <span>&rarr;</span></b></a>
+      <a class="card" href="/napolitanchristmas2026/"><small>Family Christmas &middot; Dec 24</small><b>Napolitan Christmas 2026 <span>&rarr;</span></b></a>
+      <a class="card" href="https://hotdoglog.com"><small>hotdoglog.com</small><b>Hot Dog Log <span>&nearr;</span></b></a>
     </nav>
   </main>
   <footer>&copy; <span id="y"></span> BoyceSync</footer>
