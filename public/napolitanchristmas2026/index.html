@@ -75,7 +75,7 @@
   .add-name { justify-self:start; padding-left:0; }
   .side .none { color:var(--muted); font-size:.9rem; padding:6px 0 12px; }
   .side button.green { width:100%; }
-  .details { margin-top:18px; padding-top:14px; border-top:2px solid var(--gold); }
+  .details { margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--gold); }
   .details .when { margin:0 0 8px; font-size:.92rem; }
   .details .when b { display:block; color:var(--ink); }
   .details .when span { color:var(--muted); }
@@ -335,7 +335,8 @@ function attendeeDialog(party) {
 function sidebar() {
   const parties = state.attendees || [];
   const total = parties.reduce((n, p) => n + partySize(p), 0);
-  return h('aside', { class: 'side', 'aria-label': 'Attendees' },
+  return h('aside', { class: 'side', 'aria-label': 'Event details and attendees' },
+    eventDetails(),
     h('h2', {}, 'Chi viene?'),
     h('p', { class: 'sub' }, 'Who\'s coming'),
     h('div', { class: 'headcount' }, h('b', {}, String(total)), h('span', {}, total === 1 ? 'person coming' : 'people coming')),
@@ -353,8 +354,7 @@ function sidebar() {
             h('button', { class: 'link', title: 'Edit', 'aria-label': 'Edit ' + (label || names[0]), onclick: () => attendeeDialog(p) }, 'Edit'));
         }))
       : h('div', { class: 'none' }, 'No RSVPs yet. Be the first!'),
-    h('button', { class: 'green', onclick: () => attendeeDialog() }, '+ We\'re coming'),
-    eventDetails());
+    h('button', { class: 'green', onclick: () => attendeeDialog() }, '+ We\'re coming'));
 }
 
 function eventDetails() {
