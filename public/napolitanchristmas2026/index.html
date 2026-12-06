@@ -87,6 +87,7 @@
     .side { position:static; }
     .side ul { max-height:none; }
   }
+  .login .question { margin:0; font-family:var(--serif); font-style:italic; font-size:1.05rem; line-height:1.4; }
   .login { max-width:340px; margin:40px auto; background:var(--card); border-top:5px solid var(--red) !important; border:1px solid var(--line); border-radius:14px; }
 </style>
 </head>
@@ -104,6 +105,8 @@
 const EVENT = {
   title: 'Buon Natale!',
   subtitle: 'Napolitan Christmas 2026 — sign up to bring something or lend a hand',
+  // Question shown on the password screen. The answer is the PARTY_PASSWORD secret in Cloudflare.
+  question: "Nickname for Helen and Marie’s dad, also Sylvester Stallone’s character, in all capital letters",
   // Event details shown in the sidebar under "Who's coming".
   date: 'Thursday, December 24, 2026',
   place: '',
@@ -155,12 +158,12 @@ function showLogin() {
   clearInterval(pollTimer);
   if (dlg.open) dlg.close();
   const err = h('div', { class: 'err' });
-  const pw = h('input', { type: 'password', placeholder: 'Family password', autocomplete: 'current-password', required: true });
+  const pw = h('input', { type: 'password', placeholder: 'Your answer', 'aria-label': EVENT.question || 'Family password', autocomplete: 'current-password', required: true });
   const form = h('form', { class: 'login', onsubmit: async (e) => {
     e.preventDefault(); err.textContent = '';
     try { await api('login', 'POST', { password: pw.value }); start(); }
     catch (ex) { err.textContent = ex.message; pw.select(); }
-  } }, h('h2', {}, 'Entra, famiglia!'), pw, err, h('button', { class: 'primary', type: 'submit' }, 'Buon Natale — come on in'));
+  } }, h('h2', {}, 'Entra, famiglia!'), EVENT.question && h('p', { class: 'question' }, EVENT.question), pw, err, h('button', { class: 'primary', type: 'submit' }, 'Buon Natale — come on in'));
   app.classList.remove('with-side');
   app.replaceChildren(form);
   pw.focus();
