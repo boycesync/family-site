@@ -265,6 +265,8 @@ function groupDialog(group) {
 // Names in a party; older RSVPs saved only a party size, so fall back to the party name.
 const partyNames = (p) => (p.members && p.members.length ? p.members : [p.name]);
 const partySize = (p) => (p.members && p.members.length ? p.members.length : p.guests);
+// The party name the guest typed, or '' if they left it blank
+const partyLabel = (p) => (p.members && p.members.length && p.name && p.name !== p.members[0] ? p.name : '');
 
 function attendeeDialog(party) {
   const err = h('div', { class: 'err' });
@@ -286,7 +288,7 @@ function attendeeDialog(party) {
   }
   initial.forEach((n) => addName(n));
   const partyName = h('input', { maxlength: 60, placeholder: 'e.g. The Russo family' });
-  partyName.value = party && party.members && party.members.length ? party.name : '';
+  partyName.value = party ? partyLabel(party) : '';
   const note = h('input', { maxlength: 200, placeholder: 'e.g. arriving late, allergies' });
   note.value = party?.note || '';
   const submitBtn = h('button', { class: 'primary', type: 'submit' }, party ? 'Save' : 'Count us in!');
@@ -333,15 +335,15 @@ function sidebar() {
     parties.length
       ? h('ul', {}, parties.map((p) => {
           const names = partyNames(p);
-          const grouped = p.members && p.members.length > 1;
+          const label = partyLabel(p);
           const missing = !(p.members && p.members.length) && p.guests > 1 ? p.guests - 1 : 0;
           return h('li', {},
             h('span', { class: 'who' },
-              grouped ? h('b', { class: 'party' }, p.name || names[0] + '\'s party') : names[0],
-              grouped && h('span', { class: 'members' }, names.join(', ')),
+              label ? h('b', { class: 'party' }, label) : names.join(', '),
+              label && h('span', { class: 'members' }, names.join(', ')),
               missing > 0 && h('span', { class: 'note' }, `+${missing} more (names needed)`),
               p.note && h('span', { class: 'note' }, p.note)),
-            h('button', { class: 'link', title: 'Edit', 'aria-label': 'Edit ' + (p.name || names[0]), onclick: () => attendeeDialog(p) }, 'Edit'));
+            h('button', { class: 'link', title: 'Edit', 'aria-label': 'Edit ' + (label || names[0]), onclick: () => attendeeDialog(p) }, 'Edit'));
         }))
       : h('div', { class: 'none' }, 'No RSVPs yet. Be the first!'),
     h('button', { class: 'green', onclick: () => attendeeDialog() }, '+ We\'re coming'),

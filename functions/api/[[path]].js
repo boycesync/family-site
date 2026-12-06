@@ -215,7 +215,7 @@ async function handle({ request, env, params }) {
   // ---- Attendees ----
   if (a === 'attendees') {
     const members = (Array.isArray(body.members) ? body.members : []).map((m) => clean(m, 60)).filter(Boolean).slice(0, 30);
-    const name = clean(body.name, 60) || members[0] || '';
+    const name = clean(body.name, 60); // party name; blank when the guest didn't give one
     const guests = members.length;
     const note = clean(body.note, 200);
     if ((method === 'POST' || method === 'PATCH') && !members.length) return json({ error: 'Add at least one name' }, 400);
