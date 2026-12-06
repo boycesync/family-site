@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rolling Roakians</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sulphur+Point:wght@400;700&family=Poppins:wght@400;500;600;700;800&family=Yellowtail&family=Krona+One&display=swap" rel="stylesheet">
+<style>
+/* Retro lanes palette: espresso, cream, marquee gold, burnt orange, lane blue */
+:root{
+  color-scheme:light;
+  --bg:#fcf4ef; --surface:#ffffff; --surface-2:#f9efe6; --ink:#2b1a0c; --muted:#7a6650; --line:#ecdccc; --grid:#f2e6da;
+  --hero1:#200c01; --hero2:#3b1705; --hero-ink:#fcf4ef; --gold:#ecbb16; --orange:#ef5910; --blue:#408bd1; --red:#c8342a;
+  --accent:#ecbb16; --accent-ink:#200c01; --strike:#d4380d; --spare:#1f8a5b; --bad:#fbe0d6; --warn:#b54708;
+  --s1:#408bd1; --s2:#ef5910; --s3:#2f9e6e; --s4:#d4a00c;
+  --shadow:0 1px 2px rgba(32,12,1,.06),0 6px 18px rgba(32,12,1,.07);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#170901; --surface:#26130a; --surface-2:#2f1a0e; --ink:#fcf4ef; --muted:#c2ab95; --line:#3e2716; --grid:#341f11;
+    --hero1:#200c01; --hero2:#3b1705; --accent:#ecbb16; --accent-ink:#200c01; --strike:#ff7a45; --spare:#3fbf86; --bad:#5a2318; --warn:#ecbb16;
+    --s1:#4f97dc; --s2:#ef5910; --s3:#2fa875; --s4:#bf9009;
+    --shadow:0 1px 2px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#170901; --surface:#26130a; --surface-2:#2f1a0e; --ink:#fcf4ef; --muted:#c2ab95; --line:#3e2716; --grid:#341f11;
+    --hero1:#200c01; --hero2:#3b1705; --accent:#ecbb16; --accent-ink:#200c01; --strike:#ff7a45; --spare:#3fbf86; --bad:#5a2318; --warn:#ecbb16;
+    --s1:#4f97dc; --s2:#ef5910; --s3:#2fa875; --s4:#bf9009;
+    --shadow:0 1px 2px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='#c9a27a' opacity='.22'%3E%3Cpolygon transform='translate%2820 24%29 scale%28.16%29' points='50,0 57.1,42.9 100,50 57.1,57.1 50,100 42.9,57.1 0,50 42.9,42.9'/%3E%3Cpolygon transform='translate%28104 96%29 scale%28.11%29' points='50,0 57.1,42.9 100,50 57.1,57.1 50,100 42.9,57.1 0,50 42.9,42.9'/%3E%3C/g%3E%3Ccircle cx='128' cy='30' r='2' fill='#c9a27a' opacity='.3'/%3E%3Ccircle cx='52' cy='124' r='2' fill='#c9a27a' opacity='.3'/%3E%3C/svg%3E");background-size:160px 160px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='#c9a27a' opacity='.22'%3E%3Cpolygon transform='translate%2820 24%29 scale%28.16%29' points='50,0 57.1,42.9 100,50 57.1,57.1 50,100 42.9,57.1 0,50 42.9,42.9'/%3E%3Cpolygon transform='translate%28104 96%29 scale%28.11%29' points='50,0 57.1,42.9 100,50 57.1,57.1 50,100 42.9,57.1 0,50 42.9,42.9'/%3E%3C/g%3E%3Ccircle cx='128' cy='30' r='2' fill='#c9a27a' opacity='.3'/%3E%3Ccircle cx='52' cy='124' r='2' fill='#c9a27a' opacity='.3'/%3E%3C/svg%3E")}}
+:root[data-theme="dark"] body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='#c9a27a' opacity='.22'%3E%3Cpolygon transform='translate%2820 24%29 scale%28.16%29' points='50,0 57.1,42.9 100,50 57.1,57.1 50,100 42.9,57.1 0,50 42.9,42.9'/%3E%3Cpolygon transform='translate%28104 96%29 scale%28.11%29' points='50,0 57.1,42.9 100,50 57.1,57.1 50,100 42.9,57.1 0,50 42.9,42.9'/%3E%3C/g%3E%3Ccircle cx='128' cy='30' r='2' fill='#c9a27a' opacity='.3'/%3E%3Ccircle cx='52' cy='124' r='2' fill='#c9a27a' opacity='.3'/%3E%3C/svg%3E")}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Poppins,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.display{font-family:"Sulphur Point",Poppins,system-ui,sans-serif;font-weight:700;letter-spacing:.01em}
+.script{font-family:Yellowtail,cursive;color:var(--gold);font-size:22px;text-transform:none;font-weight:400;letter-spacing:0}
+header.top{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='120' viewBox='0 0 220 120'%3E%3Cg fill='#ecbb16' opacity='.16'%3E%3Cpolygon transform='translate%2818 14%29 scale%28.28%29' points='50,0 55.4,37.1 85.4,14.6 62.9,44.6 100,50 62.9,55.4 85.4,85.4 55.4,62.9 50,100 44.6,62.9 14.6,85.4 37.1,55.4 0,50 37.1,44.6 14.6,14.6 44.6,37.1'/%3E%3Cpolygon transform='translate%28150 60%29 scale%28.18%29' points='50,0 57.1,42.9 100,50 57.1,57.1 50,100 42.9,57.1 0,50 42.9,42.9'/%3E%3Cpolygon transform='translate%2896 82%29 scale%28.12%29' points='50,0 57.1,42.9 100,50 57.1,57.1 50,100 42.9,57.1 0,50 42.9,42.9'/%3E%3C/g%3E%3Cpath d='M70 30 q22 -18 44 0 q-22 -8 -44 0z' fill='#ef5910' opacity='.22'/%3E%3Cpath d='M180 18 q18 -14 36 0 q-18 -6 -36 0z' fill='#408bd1' opacity='.25'/%3E%3Ccircle cx='120' cy='22' r='3' fill='#fcf4ef' opacity='.18'/%3E%3Ccircle cx='40' cy='96' r='2.5' fill='#fcf4ef' opacity='.18'/%3E%3C/svg%3E"),var(--hero1);background-size:220px 120px,auto;color:var(--hero-ink);padding:18px 16px 0;position:relative}
+header.top::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:6px;background:linear-gradient(90deg,var(--gold) 0 25%,var(--red) 25% 50%,var(--blue) 50% 75%,var(--orange) 75%)}
+.wrap{max-width:1160px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.brand h1{margin:0;font-size:32px;font-weight:700;text-transform:uppercase;display:flex;align-items:center;gap:12px;letter-spacing:.04em}
+.brand h1 .t{display:flex;flex-direction:column;line-height:1;align-items:center}
+.tiles{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center}
+.tiles .word{display:flex;gap:3px}
+.tiles i{font:normal 400 clamp(18px,3.2vw,24px)/1 "Krona One",Poppins,sans-serif;color:#120801;background:var(--t);width:clamp(30px,4.4vw,36px);height:clamp(32px,4.8vw,38px);display:flex;align-items:center;justify-content:center;transform:translateY(var(--o));box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.brand h1 .script{color:#fcf4ef;font-size:clamp(22px,3.6vw,30px);margin-top:8px}
+.brand h1 > svg{display:none}
+.status{font-size:12.5px;padding:5px 12px;border-radius:999px;background:rgba(252,244,239,.1);color:#f3dfc9}
+.status::before{content:"●";color:#4ade80;margin-right:6px}
+.status.warn::before{color:var(--gold)}
+nav.tabs{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
+nav.tabs button{background:transparent;border:0;color:#d9c3ab;font:600 14px Poppins,system-ui,sans-serif;padding:10px 16px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}
+nav.tabs button.on{background:var(--bg);color:var(--ink)}
+main{padding:26px 16px 40px}
+button,select,input[type=date]{font:500 14px Poppins,system-ui,sans-serif;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary,button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button{border-radius:999px;padding:8px 16px}
+nav.tabs button{border-radius:12px 12px 0 0}
+button:disabled{opacity:.45;cursor:default}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card h2{font-size:17px;margin:0 0 12px;font-weight:700;font-family:"Sulphur Point",Poppins,sans-serif;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px}
+.card h2::before{content:"";width:14px;height:14px;flex:none;align-self:center;background:var(--orange);clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%)}
+.card{border-radius:22px 22px 22px 6px}
+.card h2 small{font-weight:500;color:var(--muted);margin-left:6px}
+.grid{display:grid;gap:16px}
+.g-hero{grid-template-columns:1.2fr 2fr}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:860px){ .g-hero{grid-template-columns:1fr} .g4{grid-template-columns:repeat(2,1fr)} }
+.hidden{display:none!important}
+.help{font-size:13px;color:var(--muted)}
+.scroll{overflow-x:auto}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+
+/* hero */
+.champ{background:radial-gradient(120% 140% at 100% 100%,#5a2408 0%,var(--hero1) 60%);color:var(--hero-ink);border:0;position:relative;overflow:hidden;border-top:4px solid var(--gold)}
+.champ .lbl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.champ .who{font-size:44px;font-weight:800;line-height:1;margin:8px 0 4px;text-transform:uppercase}
+.champ .avg{font-size:68px;font-weight:800;line-height:1}
+.champ .avg{color:var(--gold)}
+.champ .avg span{font-size:16px;font-weight:500;color:#e6cfb6;margin-left:6px;font-family:Poppins,sans-serif}
+.champ .sub{color:#e6cfb6;font-size:13px;margin-top:8px}
+.champ > :not(.trophy){position:relative;z-index:1}
+.champ svg.trophy{position:absolute;right:-24px;bottom:-30px;width:210px;height:210px}
+/* leaderboard */
+.lb{display:flex;flex-direction:column;gap:8px}
+.lbrow{display:grid;grid-template-columns:34px 1fr repeat(4,minmax(54px,auto));gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--surface-2)}
+.lbrow .rk{font-size:26px;font-weight:800;color:var(--muted);text-align:center}
+.lbrow.first .rk{color:var(--gold)}
+.lbrow .nm{font-weight:700}
+.lbrow .nm .bar{position:relative;height:16px;border-radius:8px;margin-top:8px;margin-right:10px;background:repeating-linear-gradient(90deg,#e8c48c 0 9px,#dcb479 9px 10px);box-shadow:inset 0 0 0 2px #b98a52}
+.lbrow .nm .bar i{position:relative;display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c) 45%,transparent))}
+.ball{display:block;border-radius:50%;background:radial-gradient(circle at 36% 34%,#1c0c03 0 9%,transparent 10%),radial-gradient(circle at 60% 30%,#1c0c03 0 9%,transparent 10%),radial-gradient(circle at 44% 56%,#1c0c03 0 10%,transparent 11%),radial-gradient(circle at 30% 26%,rgba(255,255,255,.55),transparent 38%),var(--c);box-shadow:0 2px 0 rgba(32,12,1,.25)}
+.lbrow .nm .bar .ball{position:absolute;right:-12px;top:50%;width:24px;height:24px;transform:translateY(-50%)}
+.lbrow .st{text-align:right}
+.lbrow .st b{display:block;font-size:18px}
+.lbrow .st small{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+@media (max-width:560px){ .lbrow{grid-template-columns:30px 1fr repeat(2,auto)} .lbrow .st.opt{display:none} }
+/* tiles */
+.tile{border-top:4px solid var(--tc,var(--gold));position:relative}
+.tile svg.ic{position:absolute;right:14px;top:16px;width:40px;height:40px}
+.tile .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.tile .v{font-size:40px;font-weight:800;line-height:1.05;margin-top:6px}
+.tile .w{font-size:13.5px;font-weight:600;margin-top:4px}
+.tile .d{font-size:12px;color:var(--muted)}
+/* chart */
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin-bottom:8px}
+.legend span{display:flex;align-items:center}
+#chart{position:relative}
+#chart svg{display:block;width:100%;height:auto}
+#chart text{fill:var(--muted);font:12px Poppins,system-ui,sans-serif}
+#tip{position:absolute;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:10px;padding:8px 10px;font-size:12.5px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .1s}
+/* tables */
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th,table.t td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.t th{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t tr:last-child td{border-bottom:0}
+table.t td.best{font-weight:800}
+table.t td.best .star{color:var(--gold);margin-left:4px}
+table.t tfoot td{font-weight:700;border-top:2px solid var(--line)}
+.games{color:var(--muted);font-size:12px;display:block}
+/* scoresheet */
+.cards{display:flex;flex-direction:column;gap:14px}
+.sc-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.sc-h .nm{font-weight:700}
+.sc-t{font:700 26px/1 "Sulphur Point",Poppins,sans-serif}
+.sc-t small{font:500 11px Poppins,sans-serif;color:var(--muted);margin-right:6px;text-transform:uppercase;letter-spacing:.05em}
+.frames{display:grid;grid-template-columns:repeat(9,minmax(0,1fr)) minmax(0,1.45fr);border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--surface)}
+.fr{border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.fr:last-child{border-right:0}
+.fn{font-size:11px;font-weight:600;color:var(--muted);text-align:center;background:var(--surface-2);border-bottom:1px solid var(--line);padding:2px 0}
+.rl{display:flex;justify-content:flex-end}
+.rl span{width:50%;max-width:26px;height:26px;display:flex;align-items:center;justify-content:center;font:700 16px/1 "Sulphur Point",Poppins,sans-serif;border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
+.f10 .rl span{width:33.4%}
+.rl span.x{color:var(--strike)} .rl span.sp{color:var(--spare)}
+.cm{height:30px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+@media (max-width:640px){ .frames{grid-template-columns:repeat(5,minmax(0,1fr))} .fr:nth-child(5){border-right:0} .fr:nth-child(-n+5){border-bottom:2px solid var(--ink)} }
+table.sheet{border-collapse:separate;border-spacing:0;min-width:840px;width:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+table.sheet th,table.sheet td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center;padding:0}
+table.sheet tr:last-child td{border-bottom:0}
+table.sheet th:last-child,table.sheet td:last-child{border-right:0}
+table.sheet th{font-size:12px;color:var(--muted);padding:6px;font-weight:600;background:var(--surface-2)}
+td.name{text-align:left!important;padding:8px 10px!important;font-weight:700;white-space:nowrap;min-width:140px}
+.rolls{display:flex;border-bottom:1px solid var(--line)}
+.rolls input{width:100%;min-width:0;border:0;border-left:1px solid var(--line);background:transparent;color:var(--ink);text-align:center;font:700 18px/1 "Sulphur Point",Poppins,sans-serif;padding:8px 0;text-transform:uppercase}
+.rolls input:first-child{border-left:0}
+.rolls input:disabled{background:var(--surface-2)}
+.rolls input{pointer-events:none;cursor:default}
+.rolls input.x{color:var(--strike)} .rolls input.sp{color:var(--spare)}
+.rolls input.err{background:var(--bad)}
+.cum{height:30px;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
+td.total{font-size:26px;font-weight:800;min-width:70px;font-family:"Sulphur Point",Poppins,sans-serif}
+td.fr{width:7.4%} td.fr10{width:11%}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+
+/* compact top-bowler strip */
+.g-hero{grid-template-columns:1fr!important;gap:0}
+.champ{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:12px 18px!important;margin-bottom:12px;border-top-width:3px}
+.champ .lbl{font-size:11px}
+.champ .who{font-size:20px;margin:0}
+.champ .avg{font-size:20px}
+.champ .avg span{font-size:12px}
+.champ .sub{margin:0;font-size:12px}
+.champ svg.trophy{display:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1 class="display">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="50,0 55.4,37.1 85.4,14.6 62.9,44.6 100,50 62.9,55.4 85.4,85.4 55.4,62.9 50,100 44.6,62.9 14.6,85.4 37.1,55.4 0,50 37.1,44.6 14.6,14.6 44.6,37.1" transform="scale(.4)" fill="#ef5910" opacity=".9"/><circle cx="20" cy="22" r="13" fill="#ecbb16"/><circle cx="15.5" cy="17.5" r="2.2" fill="#200c01"/><circle cx="21.5" cy="16" r="2.2" fill="#200c01"/><circle cx="17" cy="23" r="2.4" fill="#200c01"/></svg>
+        <span class="t"><span class="tiles" role="img" aria-label="Rolling Roakians"><span class="word"><i style="--t:#f5d547;--o:2px">R</i><i style="--t:#d94f3b;--o:-2px">O</i><i style="--t:#4aa3d0;--o:2px">L</i><i style="--t:#f5d547;--o:-2px">L</i><i style="--t:#d94f3b;--o:2px">I</i><i style="--t:#4aa3d0;--o:-2px">N</i><i style="--t:#f5d547;--o:2px">G</i></span><span class="word"><i style="--t:#d94f3b;--o:-2px">R</i><i style="--t:#4aa3d0;--o:2px">O</i><i style="--t:#f5d547;--o:-2px">A</i><i style="--t:#d94f3b;--o:2px">K</i><i style="--t:#4aa3d0;--o:-2px">I</i><i style="--t:#f5d547;--o:2px">A</i><i style="--t:#d94f3b;--o:-2px">N</i><i style="--t:#4aa3d0;--o:2px">S</i></span></span><span class="script">Scores &amp; Standings</span></span>
+      </h1>
+      <div id="status" class="status"></div>
+    </div>
+    <nav class="tabs">
+      <button class="tab on" data-tab="dash">Dashboard</button>
+      <button class="tab" data-tab="entry">Scorecards</button>
+      <button class="tab" data-tab="hist">Game history</button>
+      <button class="tab" data-tab="data">Data file</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- filters shared by dashboard + history -->
+  <div class="card" id="filters">
+    <div class="row">
+      <label class="f">Season<select id="seasonSel"></select></label>
+      <label class="f">Day<select id="dateSel"></select></label>
+      <span class="help" id="filterNote" style="padding-bottom:9px"></span>
+    </div>
+  </div>
+
+  <section id="tab-dash">
+    <div class="grid g-hero">
+      <div class="card champ" id="champ"></div>
+      <div class="card"><h2>Leaderboard <small>ranked by average</small></h2><div class="lb" id="leaderboard"></div></div>
+    </div>
+    <div class="grid g4" id="tiles"></div>
+    <div class="card">
+      <h2>Series total by day <small>all games bowled that day</small></h2>
+      <div class="legend" id="legend"></div>
+      <div id="chart"><div id="tip"></div></div>
+    </div>
+    <div class="card"><h2>Totals by day</h2><div class="scroll"><table class="t" id="byDate"></table></div></div>
+  </section>
+
+  <section id="tab-entry" class="hidden">
+    <div class="card">
+      <div class="row">
+        <label class="f">Bowling day<select id="daySel"></select></label>
+        <label class="f hidden">New day<input type="date" id="newDate"></label>
+        <button id="addDayBtn" class="primary hidden">Add day</button>
+        <button id="delDayBtn" class="hidden">Delete day</button>
+      </div>
+      <div class="row" style="margin-top:12px" id="gameBtns"></div>
+      <p class="help" style="margin:12px 0 0"><b style="color:var(--strike)">X</b> strike · <b style="color:var(--spare)">/</b> spare · <b>-</b> miss. Scores are view-only here; new games are added for you in the project chat.</p>
+    </div>
+    <div class="card"><div class="cards" id="sheet"></div></div>
+    <div class="card"><h2>Day summary</h2><div class="scroll"><table class="t" id="daySummary"></table></div></div>
+  </section>
+
+  <section id="tab-hist" class="hidden">
+    <div class="card"><h2>Every game</h2><div class="scroll"><table class="t" id="historyTable"></table></div></div>
+  </section>
+
+  <section id="tab-data" class="hidden">
+    <div class="card">
+      <h2>Data file</h2>
+      <p class="help" id="dataHelp">Scores are stored in <b>bowling_scores.csv</b>, one row per frame for each bowler and game. When you start the tracker with start_windows.bat or start_mac.command, every roll saves there automatically.</p>
+      <div class="row">
+        <button id="openBtn" class="hidden">Open CSV database</button>
+        <button id="newBtn" class="hidden">Create new CSV</button>
+        <button id="downloadBtn">Download CSV</button>
+        <input id="fileInput" type="file" accept=".csv,text/csv" class="hidden">
+      </div>
+    </div>
+  </section>
+</main>
+
+<script type="text/csv" id="scoresCsv">
+date,season,game,bowler,frame,roll1,roll2,roll3,pins1,pins2,pins3,mark,strikes,spares,frame_score,running_total
+2026-12-02,2026,1,Will,1,X,,,10,,,X,1,0,13,13
+2026-12-02,2026,1,Will,2,-,3,,0,3,,open,0,0,3,16
+2026-12-02,2026,1,Will,3,7,/,,7,3,,/,0,1,17,33
+2026-12-02,2026,1,Will,4,7,/,,7,3,,/,0,1,19,52
+2026-12-02,2026,1,Will,5,9,-,,9,0,,open,0,0,9,61
+2026-12-02,2026,1,Will,6,9,-,,9,0,,open,0,0,9,70
+2026-12-02,2026,1,Will,7,8,1,,8,1,,open,0,0,9,79
+2026-12-02,2026,1,Will,8,5,-,,5,0,,open,0,0,5,84
+2026-12-02,2026,1,Will,9,4,4,,4,4,,open,0,0,8,92
+2026-12-02,2026,1,Will,10,X,4,2,10,4,2,X,1,0,16,108
+2026-12-02,2026,1,Olivia,1,-,-,,0,0,,open,0,0,0,0
+2026-12-02,2026,1,Olivia,2,6,-,,6,0,,open,0,0,6,6
+2026-12-02,2026,1,Olivia,3,6,-,,6,0,,open,0,0,6,12
+2026-12-02,2026,1,Olivia,4,9,-,,9,0,,open,0,0,9,21
+2026-12-02,2026,1,Olivia,5,8,-,,8,0,,open,0,0,8,29
+2026-12-02,2026,1,Olivia,6,5,/,,5,5,,/,0,1,20,49
+2026-12-02,2026,1,Olivia,7,X,,,10,,,X,1,0,17,66
+2026-12-02,2026,1,Olivia,8,7,-,,7,0,,open,0,0,7,73
+2026-12-02,2026,1,Olivia,9,-,/,,0,10,,/,0,1,10,83
+2026-12-02,2026,1,Olivia,10,-,9,,0,9,,open,0,0,9,92
+2026-12-02,2026,1,Andrew,1,X,,,10,,,X,1,0,27,27
+2026-12-02,2026,1,Andrew,2,X,,,10,,,X,1,0,19,46
+2026-12-02,2026,1,Andrew,3,7,2,,7,2,,open,0,0,9,55
+2026-12-02,2026,1,Andrew,4,3,5,,3,5,,open,0,0,8,63
+2026-12-02,2026,1,Andrew,5,6,/,,6,4,,/,0,1,11,74
+2026-12-02,2026,1,Andrew,6,1,8,,1,8,,open,0,0,9,83
+2026-12-02,2026,1,Andrew,7,7,2,,7,2,,open,0,0,9,92
+2026-12-02,2026,1,Andrew,8,X,,,10,,,X,1,0,18,110
+2026-12-02,2026,1,Andrew,9,3,5,,3,5,,open,0,0,8,118
+2026-12-02,2026,1,Andrew,10,9,-,,9,0,,open,0,0,9,127
+2026-12-02,2026,1,Griffin,1,1,6,,1,6,,open,0,0,7,7
+2026-12-02,2026,1,Griffin,2,X,,,10,,,X,1,0,19,26
+2026-12-02,2026,1,Griffin,3,3,6,,3,6,,open,0,0,9,35
+2026-12-02,2026,1,Griffin,4,6,3,,6,3,,open,0,0,9,44
+2026-12-02,2026,1,Griffin,5,-,8,,0,8,,open,0,0,8,52
+2026-12-02,2026,1,Griffin,6,1,6,,1,6,,open,0,0,7,59
+2026-12-02,2026,1,Griffin,7,-,/,,0,10,,/,0,1,19,78
+2026-12-02,2026,1,Griffin,8,9,/,,9,1,,/,0,1,20,98
+2026-12-02,2026,1,Griffin,9,X,,,10,,,X,1,0,17,115
+2026-12-02,2026,1,Griffin,10,5,2,,5,2,,open,0,0,7,122
+2026-12-02,2026,2,Will,1,6,1,,6,1,,open,0,0,7,7
+2026-12-02,2026,2,Will,2,8,/,,8,2,,/,0,1,19,26
+2026-12-02,2026,2,Will,3,9,-,,9,0,,open,0,0,9,35
+2026-12-02,2026,2,Will,4,7,2,,7,2,,open,0,0,9,44
+2026-12-02,2026,2,Will,5,X,,,10,,,X,1,0,19,63
+2026-12-02,2026,2,Will,6,7,2,,7,2,,open,0,0,9,72
+2026-12-02,2026,2,Will,7,9,-,,9,0,,open,0,0,9,81
+2026-12-02,2026,2,Will,8,3,4,,3,4,,open,0,0,7,88
+2026-12-02,2026,2,Will,9,8,-,,8,0,,open,0,0,8,96
+2026-12-02,2026,2,Will,10,8,1,,8,1,,open,0,0,9,105
+2026-12-02,2026,2,Olivia,1,9,/,,9,1,,/,0,1,18,18
+2026-12-02,2026,2,Olivia,2,8,/,,8,2,,/,0,1,10,28
+2026-12-02,2026,2,Olivia,3,-,4,,0,4,,open,0,0,4,32
+2026-12-02,2026,2,Olivia,4,-,5,,0,5,,open,0,0,5,37
+2026-12-02,2026,2,Olivia,5,-,-,,0,0,,open,0,0,0,37
+2026-12-02,2026,2,Olivia,6,1,1,,1,1,,open,0,0,2,39
+2026-12-02,2026,2,Olivia,7,9,/,,9,1,,/,0,1,15,54
+2026-12-02,2026,2,Olivia,8,5,1,,5,1,,open,0,0,6,60
+2026-12-02,2026,2,Olivia,9,-,4,,0,4,,open,0,0,4,64
+2026-12-02,2026,2,Olivia,10,-,8,,0,8,,open,0,0,8,72
+2026-12-02,2026,2,Andrew,1,3,5,,3,5,,open,0,0,8,8
+2026-12-02,2026,2,Andrew,2,5,1,,5,1,,open,0,0,6,14
+2026-12-02,2026,2,Andrew,3,8,1,,8,1,,open,0,0,9,23
+2026-12-02,2026,2,Andrew,4,X,,,10,,,X,1,0,19,42
+2026-12-02,2026,2,Andrew,5,9,-,,9,0,,open,0,0,9,51
+2026-12-02,2026,2,Andrew,6,7,-,,7,0,,open,0,0,7,58
+2026-12-02,2026,2,Andrew,7,X,,,10,,,X,1,0,20,78
+2026-12-02,2026,2,Andrew,8,9,/,,9,1,,/,0,1,20,98
+2026-12-02,2026,2,Andrew,9,X,,,10,,,X,1,0,29,127
+2026-12-02,2026,2,Andrew,10,X,9,/,10,9,1,X,1,1,20,147
+2026-12-02,2026,2,Griffin,1,9,-,,9,0,,open,0,0,9,9
+2026-12-02,2026,2,Griffin,2,7,/,,7,3,,/,0,1,19,28
+2026-12-02,2026,2,Griffin,3,9,/,,9,1,,/,0,1,19,47
+2026-12-02,2026,2,Griffin,4,9,/,,9,1,,/,0,1,20,67
+2026-12-02,2026,2,Griffin,5,X,,,10,,,X,1,0,30,97
+2026-12-02,2026,2,Griffin,6,X,,,10,,,X,1,0,24,121
+2026-12-02,2026,2,Griffin,7,X,,,10,,,X,1,0,17,138
+2026-12-02,2026,2,Griffin,8,4,3,,4,3,,open,0,0,7,145
+2026-12-02,2026,2,Griffin,9,X,,,10,,,X,1,0,19,164
+2026-12-02,2026,2,Griffin,10,3,6,,3,6,,open,0,0,9,173
+2026-12-02,2026,3,Will,1,9,-,,9,0,,open,0,0,9,9
+2026-12-02,2026,3,Will,2,8,-,,8,0,,open,0,0,8,17
+2026-12-02,2026,3,Will,3,6,2,,6,2,,open,0,0,8,25
+2026-12-02,2026,3,Will,4,5,4,,5,4,,open,0,0,9,34
+2026-12-02,2026,3,Will,5,6,3,,6,3,,open,0,0,9,43
+2026-12-02,2026,3,Will,6,-,-,,0,0,,open,0,0,0,43
+2026-12-02,2026,3,Will,7,-,4,,0,4,,open,0,0,4,47
+2026-12-02,2026,3,Will,8,5,-,,5,0,,open,0,0,5,52
+2026-12-02,2026,3,Will,9,7,/,,7,3,,/,0,1,19,71
+2026-12-02,2026,3,Will,10,9,-,,9,0,,open,0,0,9,80
+2026-12-02,2026,3,Olivia,1,7,-,,7,0,,open,0,0,7,7
+2026-12-02,2026,3,Olivia,2,7,-,,7,0,,open,0,0,7,14
+2026-12-02,2026,3,Olivia,3,-,1,,0,1,,open,0,0,1,15
+2026-12-02,2026,3,Olivia,4,8,1,,8,1,,open,0,0,9,24
+2026-12-02,2026,3,Olivia,5,3,6,,3,6,,open,0,0,9,33
+2026-12-02,2026,3,Olivia,6,7,-,,7,0,,open,0,0,7,40
+2026-12-02,2026,3,Olivia,7,-,7,,0,7,,open,0,0,7,47
+2026-12-02,2026,3,Olivia,8,7,-,,7,0,,open,0,0,7,54
+2026-12-02,2026,3,Olivia,9,7,1,,7,1,,open,0,0,8,62
+2026-12-02,2026,3,Olivia,10,-,7,,0,7,,open,0,0,7,69
+2026-12-02,2026,3,Andrew,1,7,-,,7,0,,open,0,0,7,7
+2026-12-02,2026,3,Andrew,2,7,-,,7,0,,open,0,0,7,14
+2026-12-02,2026,3,Andrew,3,8,/,,8,2,,/,0,1,18,32
+2026-12-02,2026,3,Andrew,4,8,/,,8,2,,/,0,1,18,50
+2026-12-02,2026,3,Andrew,5,8,1,,8,1,,open,0,0,9,59
+2026-12-02,2026,3,Andrew,6,9,/,,9,1,,/,0,1,19,78
+2026-12-02,2026,3,Andrew,7,9,/,,9,1,,/,0,1,17,95
+2026-12-02,2026,3,Andrew,8,7,1,,7,1,,open,0,0,8,103
+2026-12-02,2026,3,Andrew,9,6,-,,6,0,,open,0,0,6,109
+2026-12-02,2026,3,Andrew,10,7,1,,7,1,,open,0,0,8,117
+2026-12-02,2026,3,Griffin,1,X,,,10,,,X,1,0,20,20
+2026-12-02,2026,3,Griffin,2,9,/,,9,1,,/,0,1,17,37
+2026-12-02,2026,3,Griffin,3,7,/,,7,3,,/,0,1,18,55
+2026-12-02,2026,3,Griffin,4,8,/,,8,2,,/,0,1,19,74
+2026-12-02,2026,3,Griffin,5,9,-,,9,0,,open,0,0,9,83
+2026-12-02,2026,3,Griffin,6,5,/,,5,5,,/,0,1,20,103
+2026-12-02,2026,3,Griffin,7,X,,,10,,,X,1,0,20,123
+2026-12-02,2026,3,Griffin,8,8,/,,8,2,,/,0,1,19,142
+2026-12-02,2026,3,Griffin,9,9,/,,9,1,,/,0,1,17,159
+2026-12-02,2026,3,Griffin,10,7,/,9,7,3,9,/,0,1,19,178
+</script>
+<script>
+const BOWLERS = ["Will","Olivia","Andrew","Griffin"];
+const COLORS = ["var(--s1)","var(--s2)","var(--s3)","var(--s4)"]; // fixed per bowler, never by rank
+const GAMES = [1,2,3];
+const HEADER = ["date","season","game","bowler","frame","roll1","roll2","roll3","pins1","pins2","pins3","mark","strikes","spares","frame_score","running_total"];
+const LS_KEY = "bowlingLeagueData_v1";
+
+// data: { "YYYY-MM-DD": { "1|Will": [ [r1,r2,r3?] x10 ] } }
+let data = {};
+let curDay = null, curGame = 1;
+let fileHandle = null;
+let serverMode = false; // true when opened through bowling_server.py
+const hasFS = "showOpenFilePicker" in window;
+
+/* ---------- scoring ---------- */
+function symVal(s){ if(s==="X")return 10; if(s==="-")return 0; return parseInt(s,10); }
+
+// pins for each roll in a frame, given the frame's symbols
+function framePins(fr, i){
+  const out=[]; let prev=null;
+  for(let k=0;k<fr.length;k++){
+    const s=fr[k]; if(!s){out.push(null);continue;}
+    let p;
+    if(s==="/") p = 10 - (prev ?? 0);
+    else p = symVal(s);
+    out.push(p);
+    // "prev" for spare calc: only pins left standing matter
+    if(i===9){ prev = (s==="X"||s==="/") ? null : p; }
+    else prev = p;
+  }
+  return out;
+}
+
+function frameDone(fr,i){
+  if(i<9) return fr[0]==="X" || (fr[0]&&fr[1]);
+  if(!fr[0]||!fr[1]) return false;
+  if(fr[0]==="X"||fr[1]==="/") return !!fr[2];
+  return true;
+}
+
+function scoreGame(frames){
+  // flatten rolls
+  const rolls=[], start=[];
+  frames.forEach((fr,i)=>{ start.push(rolls.length); framePins(fr,i).forEach(p=>{ if(p!==null) rolls.push(p); }); });
+  const res=[]; let total=0, broken=false;
+  for(let i=0;i<10;i++){
+    const fr=frames[i], s=start[i];
+    let fs=null;
+    if(!broken && frameDone(fr,i)){
+      if(i===9){ fs = framePins(fr,9).reduce((a,b)=>a+(b||0),0); }
+      else if(fr[0]==="X"){ if(rolls.length>s+2) fs = 10+rolls[s+1]+rolls[s+2]; }
+      else if(fr[1]==="/"){ if(rolls.length>s+2) fs = 10+rolls[s+2]; }
+      else fs = rolls[s]+rolls[s+1];
+    }
+    if(fs===null) broken=true; else total+=fs;
+    res.push({frame:fs, run: fs===null?null:total});
+  }
+  return res;
+}
+
+function frameMarks(fr,i){
+  let strikes=0, spares=0;
+  fr.forEach(s=>{ if(s==="X")strikes++; if(s==="/")spares++; });
+  let mark="";
+  if(fr[0]==="X") mark="X";
+  else if(fr[1]==="/") mark="/";
+  else if(fr[0]&&fr[1]) mark="open";
+  return {mark,strikes,spares};
+}
+
+/* ---------- validation of a typed roll ---------- */
+function normalize(raw, fr, i, k){
+  let s=(raw||"").trim().toUpperCase();
+  if(s==="") return "";
+  if(s==="0") s="-";
+  if(s==="10") s="X";
+  if(!/^(X|\/|-|[1-9])$/.test(s)) return null;
+  const pins=framePins(fr.slice(0,k),i);
+  if(i===9 && k===2 && !(fr[0]==="X"||fr[1]==="/")) return null; // no 3rd ball
+  // a fresh rack (all 10 pins standing): first ball, or 10th-frame ball after a strike/spare
+  const fresh = k===0 || (i===9 && (fr[k-1]==="X"||fr[k-1]==="/"));
+  const standing = fresh ? 10 : 10 - pins[k-1];
+  if(fresh){
+    if(s==="/") return null;
+    return s;
+  } else {
+    if(s==="X") return null;
+    if(s==="/") return s;
+    const v=symVal(s);
+    if(v===standing) return "/";
+    if(v>standing) return null;
+    return s;
+  }
+}
+
+function rollEnabled(fr,i,k){
+  if(k===0) return true;
+  if(!fr[k-1]) return false;
+  if(i<9) return k===1 && fr[0]!=="X";
+  if(k===1) return true;
+  return fr[0]==="X"||fr[1]==="/";
+}
+
+/* ---------- data helpers ---------- */
+function emptyGame(){ return Array.from({length:10},(_,i)=>i<9?["",""]:["","",""]); }
+function getGame(day,g,b){ const d=data[day]||{}; return d[g+"|"+b] || emptyGame(); }
+function setGame(day,g,b,frames){ (data[day] ||= {})[g+"|"+b]=frames; }
+function hasRolls(frames){ return frames.some(fr=>fr.some(s=>s)); }
+function gameComplete(frames){ return frames.every((fr,i)=>frameDone(fr,i)); }
+
+/* ---------- CSV ---------- */
+// CSV rows (no header) for one bowler's game
+function gameRows(day,g,b){
+  const fr=(data[day]||{})[g+"|"+b]; if(!fr||!hasRolls(fr)) return [];
+  const sc=scoreGame(fr), lines=[];
+  fr.forEach((f,i)=>{
+    if(!f.some(s=>s)) return;
+    const p=framePins(f,i), m=frameMarks(f,i);
+    const row=[day, day.slice(0,4), g, b, i+1, f[0]||"", f[1]||"", f[2]||"",
+      p[0]??"", p[1]??"", p[2]??"", m.mark, m.strikes, m.spares, sc[i].frame??"", sc[i].run??""];
+    lines.push(row.map(csvCell).join(","));
+  });
+  return lines;
+}
+function toCSV(){
+  const lines=[HEADER.join(",")];
+  Object.keys(data).sort().forEach(day=>{
+    GAMES.forEach(g=>BOWLERS.concat(extraBowlers(day)).forEach(b=>lines.push(...gameRows(day,g,b))));
+  });
+  return lines.join("\r\n")+"\r\n";
+}
+function extraBowlers(day){
+  const set=new Set(); Object.keys(data[day]||{}).forEach(k=>{const b=k.split("|").slice(1).join("|"); if(!BOWLERS.includes(b)) set.add(b);});
+  return [...set];
+}
+function csvCell(v){ v=String(v); return /[",\r\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+function parseCSV(text){
+  const rows=[]; let row=[], cell="", q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){cell+='"';i++;} else q=false; } else cell+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ row.push(cell); cell=""; }
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n')i++; row.push(cell); rows.push(row); row=[]; cell=""; }
+    else cell+=c;
+  }
+  if(cell!==""||row.length){ row.push(cell); rows.push(row); }
+  return rows.filter(r=>r.some(c=>c.trim()!==""));
+}
+function loadCSV(text){
+  const rows=parseCSV(text); if(!rows.length) return {};
+  const h=rows[0].map(x=>x.trim().toLowerCase());
+  const ix=n=>h.indexOf(n);
+  if(ix("date")<0||ix("bowler")<0||ix("frame")<0) throw new Error("This CSV doesn't have the expected columns (date, game, bowler, frame, roll1...).");
+  const out={};
+  rows.slice(1).forEach(r=>{
+    const day=r[ix("date")].trim(), g=parseInt(r[ix("game")],10)||1, b=r[ix("bowler")].trim(), f=parseInt(r[ix("frame")],10)-1;
+    if(!day||!b||!(f>=0&&f<10)) return;
+    const key=g+"|"+b; (out[day] ||= {}); const frames=(out[day][key] ||= emptyGame());
+    frames[f]=[r[ix("roll1")]||"", r[ix("roll2")]||"", ...(f===9?[r[ix("roll3")]||""]:[])].map(s=>s.trim().toUpperCase());
+  });
+  return out;
+}
+
+/* ---------- persistence ---------- */
+function setStatus(msg,warn){ const el=document.getElementById("status"); el.textContent=msg; el.className="status"+(warn?" warn":""); }
+function describeLink(){
+  if(embeddedMode){ const ds=days(); setStatus(ds.length?"Scores through "+fmtDate(ds[ds.length-1],true):"No scores yet"); return; }
+  if(dbMode) setStatus("Scores up to date · view only");
+  else if(serverMode) setStatus("Saving to bowling_scores.csv");
+  else if(fileHandle) setStatus("Saving automatically to "+fileHandle.name+".");
+  else if(hasFS) setStatus("Not linked to the CSV. Start the tracker with start_windows.bat or start_mac.command", true);
+  else setStatus("Not linked to the CSV. Start the tracker with start_windows.bat or start_mac.command", true);
+}
+let saveTimer=null;
+function persist(){
+  if(dbMode){ clearTimeout(saveTimer); saveTimer=setTimeout(dbFlush,400); return; }
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(data)); }catch(e){}
+  if(serverMode){ clearTimeout(saveTimer); saveTimer=setTimeout(postToServer,300); }
+  else if(fileHandle){ clearTimeout(saveTimer); saveTimer=setTimeout(writeFile,400); }
+}
+/* ---------- online database (hosted page) ----------
+   Each bowler's game is one document holding its CSV rows, so two phones
+   scoring at once never overwrite each other. Days are kept in "days". */
+let embeddedMode=false, dbMode=false, db=null, dbKnown={}, dbDays=new Set(), dbQueue=Promise.resolve();
+function docId(day,g,b){ const i=BOWLERS.indexOf(b); return day+"_g"+g+"_"+(i>=0?"b"+i:encodeURIComponent(b).replace(/%/g,"")); }
+function localKeys(){ const out={}; for(const day in data) for(const k in data[day]){ const [g,...rest]=k.split("|"); const b=rest.join("|"); out[docId(day,g,b)]={day,g:+g,b}; } return out; }
+function rowsText(day,g,b){ return gameRows(day,g,b).join("\n"); }
+function dbFlush(){
+  dbQueue=dbQueue.then(async()=>{
+    try{
+      for(const day of Object.keys(data)) if(!dbDays.has(day)){ await db.doc("days/"+day).set({date:day}); dbDays.add(day); }
+      const lk=localKeys();
+      for(const id in lk){ const {day,g,b}=lk[id], txt=rowsText(day,g,b);
+        if((dbKnown[id]??"")!==txt){
+          if(txt) await db.doc("games/"+id).set({date:day,game:g,bowler:b,rows:txt}); else await db.doc("games/"+id).delete();
+          if(txt) dbKnown[id]=txt; else delete dbKnown[id];
+        } }
+      for(const day of [...dbDays]) if(!data[day]){
+        for(const id of Object.keys(dbKnown)) if(id.startsWith(day+"_")){ await db.doc("games/"+id).delete(); delete dbKnown[id]; }
+        await db.doc("days/"+day).delete(); dbDays.delete(day);
+      }
+      setStatus("Saved online · "+new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}));
+    }catch(e){
+      setStatus(e&&e.code==="invalid_argument" ? "You can view scores, but you don't have permission to change them." : "Couldn't save just now. Check your connection, then type the roll again.", true);
+    }
+  });
+}
+function applyRemote(remoteGames, remoteDays){
+  let changed=false;
+  if(remoteDays){
+    for(const d of remoteDays) if(!data[d]){ data[d]={}; changed=true; }
+    for(const d of dbDays) if(!remoteDays.has(d) && data[d]){ delete data[d]; changed=true; }  // deleted on another device
+    dbDays=new Set(remoteDays);
+  }
+  if(remoteGames){
+    const ids=new Set([...Object.keys(remoteGames),...Object.keys(dbKnown)]);
+    for(const id of ids){
+      const r=remoteGames[id], lk=localKeys()[id];
+      const localTxt = lk ? rowsText(lk.day,lk.g,lk.b) : "";
+      if(localTxt!==(dbKnown[id]??"")) continue;            // this device has an unsaved edit: keep it
+      const remoteTxt = r ? r.rows : "";
+      if(remoteTxt!==localTxt){
+        if(r){ const parsed=loadCSV(HEADER.join(",")+"\n"+r.rows); const key=r.game+"|"+r.bowler;
+               (data[r.date] ||= {})[key] = (parsed[r.date]&&parsed[r.date][key]) || emptyGame(); }
+        else if(lk && data[lk.day]) delete data[lk.day][lk.g+"|"+lk.b];
+        changed=true;
+      }
+      if(r) dbKnown[id]=r.rows; else delete dbKnown[id];
+    }
+  }
+  return changed;
+}
+async function startDb(){
+  db=await claude.use("db"); if(!db) return false;
+  dbMode=true; data={};
+  ["openBtn","newBtn"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+  const help=document.getElementById("dataHelp"); if(help) help.textContent="Scores are kept online in this page's own database, in the same columns as bowling_scores.csv (one row per frame for each bowler and game). They are updated for you from the project chat, and every phone or computer that opens this page sees the same scores. Tap Download CSV any time for a copy of the file.";
+  setStatus("Loading scores…");
+  let loaded=false;
+  const timer=setTimeout(()=>{ if(!loaded) setStatus("Can't reach the scores database yet. Check your connection.", true); },10000);
+  let gotGames=false, gotDays=false;
+  const done=()=>{ if(gotGames&&gotDays&&!loaded){ loaded=true; clearTimeout(timer); describeLink(); } };
+  db.collection("days").onSnapshot(snap=>{
+    const set=new Set(snap.docs.map(d=>d.id).filter(id=>/^\d{4}-\d{2}-\d{2}$/.test(id)));
+    if(applyRemote(null,set)) render(); else if(!gotDays) render();
+    if(!snap.metadata.fromCache){ gotDays=true; done(); }
+  }, e=>{ clearTimeout(timer); setStatus("Couldn't load scores ("+e.code+").", true); });
+  db.collection("games").onSnapshot(snap=>{
+    const m={}; snap.docs.forEach(d=>{ const v=d.data(); if(v&&/^\d{4}-\d{2}-\d{2}$/.test(v.date)&&BOWLERS.includes(v.bowler)&&GAMES.includes(v.game)&&typeof v.rows==="string") m[d.id]=v; });
+    if(applyRemote(m,null)) render(); else if(!gotGames) render();
+    if(!snap.metadata.fromCache){ gotGames=true; done(); }
+  }, e=>{ clearTimeout(timer); setStatus("Couldn't load scores ("+e.code+").", true); });
+  return true;
+}
+
+async function postToServer(){
+  try{
+    const r=await fetch("/api/csv",{method:"POST",headers:{"Content-Type":"text/csv"},body:toCSV()});
+    if(!r.ok) throw new Error(await r.text());
+    setStatus("Saved to bowling_scores.csv · "+new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}));
+  }catch(e){ setStatus("Couldn't save. Is the tracker window still open? ("+e.message+") Your scores are kept in this browser until it's back.", true); }
+}
+async function writeFile(){
+  try{
+    const w=await fileHandle.createWritable(); await w.write(toCSV()); await w.close();
+    setStatus("Saved to "+fileHandle.name+" at "+new Date().toLocaleTimeString()+".");
+  }catch(e){ setStatus("Couldn't save to the file ("+e.message+"). Use “Download CSV” as a backup.", true); }
+}
+async function openDB(){
+  if(!hasFS){ document.getElementById("fileInput").click(); return; }
+  try{
+    [fileHandle]=await window.showOpenFilePicker({types:[{description:"CSV",accept:{"text/csv":[".csv"]}}]});
+    const text=await (await fileHandle.getFile()).text();
+    data=loadCSV(text); curDay=null; persist(); render(); describeLink();
+  }catch(e){ if(e.name!=="AbortError") setStatus("Couldn't open that file: "+e.message, true); }
+}
+async function newDB(){
+  if(!hasFS){ downloadCSV(); return; }
+  try{
+    fileHandle=await window.showSaveFilePicker({suggestedName:"bowling_scores.csv",types:[{description:"CSV",accept:{"text/csv":[".csv"]}}]});
+    await writeFile();
+  }catch(e){ if(e.name!=="AbortError") setStatus("Couldn't create the file: "+e.message, true); }
+}
+async function downloadCSV(){
+  if(window.claude && window.claude.use){
+    const dl=await claude.use("downloads").catch(()=>null);
+    if(dl){ try{ await dl.save({filename:"bowling_scores.csv",data:toCSV()}); }catch(e){ if(e&&e.code!=="declined") setStatus("Couldn't download the CSV here ("+e.code+").",true); } return; }
+  }
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([toCSV()],{type:"text/csv"}));
+  a.download="bowling_scores.csv"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+/* ---------- rendering: entry ---------- */
+function days(){ return Object.keys(data).sort(); }
+function fmtDate(d,short){ const [y,m,dd]=d.split("-").map(Number); return new Date(y,m-1,dd).toLocaleDateString(undefined, short?{month:"short",day:"numeric"}:{weekday:"short",year:"numeric",month:"short",day:"numeric"}); }
+const dot=i=>`<span class="dot" style="background:${COLORS[i]}"></span>`;
+
+function renderDays(){
+  const sel=document.getElementById("daySel"); const ds=days();
+  if(!curDay || !data[curDay]) curDay = ds[ds.length-1] || null;
+  sel.innerHTML = ds.length ? ds.slice().reverse().map(d=>`<option value="${d}" ${d===curDay?"selected":""}>${fmtDate(d)}</option>`).join("") : `<option>No days yet</option>`;
+  sel.disabled=!ds.length;
+  document.getElementById("delDayBtn").disabled=!curDay;
+  document.getElementById("gameBtns").innerHTML = GAMES.map(g=>`<button class="game ${g===curGame?"on":""}" data-g="${g}" ${curDay?"":"disabled"}>Game ${g}</button>`).join("");
+}
+
+function renderSheet(){
+  const t=document.getElementById("sheet");
+  const a=document.activeElement, keep=(a&&a.closest&&a.closest("#sheet")&&a.dataset)?{...a.dataset}:null;
+  renderSheetInner(t);
+  if(keep){ const el=t.querySelector(`input[data-b="${keep.b}"][data-f="${keep.f}"][data-k="${keep.k}"]`); if(el&&!el.disabled) el.focus(); }
+}
+function renderSheetInner(t){
+  if(!curDay){ t.innerHTML=`<div class="empty">No bowling days yet.</div>`; return; }
+  t.innerHTML=BOWLERS.map((b,bi)=>{
+    const fr=getGame(curDay,curGame,b), sc=scoreGame(fr), last=sc.filter(x=>x.run!==null).pop();
+    const frames=fr.map((f,i)=>`<div class="fr${i===9?" f10":""}"><div class="fn">${i+1}</div><div class="rl">${
+      f.map(v=>`<span class="${v==="X"?"x":v==="/"?"sp":""}">${v||""}</span>`).join("")}</div><div class="cm">${sc[i].run??""}</div></div>`).join("");
+    return `<div class="sc"><div class="sc-h"><span class="nm">${dot(bi)}${b}</span><span class="sc-t"><small>Total</small>${last?last.run:"–"}</span></div><div class="frames">${frames}</div></div>`;
+  }).join("");
+}
+
+function renderDaySummary(){
+  const t=document.getElementById("daySummary");
+  if(!curDay){ t.innerHTML=""; return; }
+  let h=`<tr><th>Bowler</th>${GAMES.map(g=>`<th>Game ${g}</th>`).join("")}<th>Series</th><th>Strikes</th><th>Spares</th></tr>`;
+  BOWLERS.forEach((b,bi)=>{
+    let series=0, st=0, sp=0;
+    const cells=GAMES.map(g=>{
+      const fr=getGame(curDay,g,b); const sc=scoreGame(fr); const last=sc.filter(x=>x.run!==null).pop();
+      fr.forEach((f,i)=>{const m=frameMarks(f,i); st+=m.strikes; sp+=m.spares;});
+      if(last) series+=last.run;
+      return `<td>${last?last.run+(gameComplete(fr)?"":"…"):"–"}</td>`;
+    }).join("");
+    h+=`<tr><td>${dot(bi)}${b}</td>${cells}<td><b>${series||"–"}</b></td><td>${st}</td><td>${sp}</td></tr>`;
+  });
+  t.innerHTML=h;
+}
+
+/* ---------- stats ---------- */
+function filteredDays(){
+  const season=document.getElementById("seasonSel").value, day=document.getElementById("dateSel").value;
+  return days().filter(d=>(season==="all"||d.startsWith(season)) && (day==="all"||d===day));
+}
+function collect(ds){
+  const S=BOWLERS.map(()=>({games:0,pins:0,high:0,highDay:"",highSeries:0,highSeriesDay:"",strikes:0,firstBalls:0,spares:0,chances:0,opens:0}));
+  const games=[], perDay={};
+  ds.forEach(day=>{
+    perDay[day]=BOWLERS.map(()=>({total:0,games:0}));
+    GAMES.forEach(g=>BOWLERS.forEach((b,bi)=>{
+      const fr=getGame(day,g,b); if(!gameComplete(fr)) return;
+      const score=scoreGame(fr)[9].run, s=S[bi];
+      s.games++; s.pins+=score;
+      if(score>s.high){ s.high=score; s.highDay=day; }
+      perDay[day][bi].total+=score; perDay[day][bi].games++;
+      let st=0,sp=0,op=0;
+      fr.forEach((f,i)=>{
+        const balls = i<9 ? [0] : [0, ...(f[0]==="X"?[1]:[]), ...((f[1]==="X"||f[1]==="/")?[2]:[])];
+        balls.forEach(k=>{ if(!f[k]) return; s.firstBalls++; if(f[k]==="X"){s.strikes++;st++;} else if(f[k+1]){ s.chances++; if(f[k+1]==="/"){s.spares++;sp++;} } });
+        if(frameMarks(f,i).mark==="open"){ s.opens++; op++; }
+      });
+      games.push({day,g,bi,score,st,sp,op});
+    }));
+    perDay[day].forEach((p,bi)=>{ if(p.games && p.total>S[bi].highSeries){ S[bi].highSeries=p.total; S[bi].highSeriesDay=day; } });
+  });
+  S.forEach(s=>s.avg = s.games ? s.pins/s.games : null);
+  return {S,games,perDay};
+}
+const pct=(a,b)=>b?Math.round(100*a/b)+"%":"–";
+const names=list=>list.map(i=>BOWLERS[i]).join(" & ");
+function leaders(S,key){ const best=Math.max(...S.map(s=>s[key]??-1)); return {best, who:S.map((s,i)=>s[key]===best?i:-1).filter(i=>i>=0)}; }
+
+function renderFilters(){
+  const ss=document.getElementById("seasonSel"), ds=document.getElementById("dateSel");
+  const pS=ss.value, pD=ds.value;
+  const seasons=[...new Set(days().map(d=>d.slice(0,4)))].sort().reverse();
+  ss.innerHTML=`<option value="all">All seasons</option>`+seasons.map(s=>`<option value="${s}">${s}</option>`).join("");
+  ss.value = pS && [...ss.options].some(o=>o.value===pS) ? pS : (seasons[0]||"all");
+  const inSeason=days().filter(d=>ss.value==="all"||d.startsWith(ss.value)).reverse();
+  ds.innerHTML=`<option value="all">All days</option>`+inSeason.map(d=>`<option value="${d}">${fmtDate(d)}</option>`).join("");
+  ds.value = pD && inSeason.includes(pD) ? pD : "all";
+}
+
+function renderDashboard(){
+  const ds=filteredDays(); const {S,games,perDay}=collect(ds);
+  document.getElementById("filterNote").textContent = `${ds.length} day${ds.length===1?"":"s"} · ${games.length} finished game${games.length===1?"":"s"}`;
+  const trophy=`<svg class="trophy" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,0 55.4,37.1 85.4,14.6 62.9,44.6 100,50 62.9,55.4 85.4,85.4 55.4,62.9 50,100 44.6,62.9 14.6,85.4 37.1,55.4 0,50 37.1,44.6 14.6,14.6 44.6,37.1" fill="#ecbb16" opacity=".14"/><g transform="translate(34 14) scale(.72)"><path d="M20 2C27 2 29 10 27 17C26 21 24 24 24 28C24 33 33 42 33 60C33 78 28 92 26 98L14 98C12 92 7 78 7 60C7 42 16 33 16 28C16 24 14 21 13 17C11 10 13 2 20 2Z" fill="#fcf4ef" opacity=".9"/><path d="M15.5 24h9M15.8 29h8.4" stroke="#c8342a" stroke-width="2.6"/></g></svg>`;
+  const champ=document.getElementById("champ");
+  const ranked=S.map((s,i)=>({...s,i})).filter(s=>s.games).sort((a,b)=>b.avg-a.avg);
+  if(!ranked.length){
+    champ.innerHTML=`<div class="lbl">Top bowler</div><div class="who display">No games yet</div><div class="sub">Finish a game on the Enter scores tab and the leader shows up here.</div>${trophy}`;
+  } else {
+    const t=ranked[0], tied=ranked.filter(r=>r.avg===t.avg);
+    champ.innerHTML=`<div class="lbl">🏆 Top bowler</div><div class="who display">${tied.map(r=>BOWLERS[r.i]).join(" & ")}</div>
+      <div class="avg display">${t.avg.toFixed(1)}<span>average</span></div>
+      <div class="sub">${t.games} game${t.games===1?"":"s"} · high game ${t.high} · ${t.strikes} strike${t.strikes===1?"":"s"} · ${t.spares} spare${t.spares===1?"":"s"}</div>${trophy}`;
+  }
+  const maxAvg=Math.max(1,...ranked.map(r=>r.avg));
+  const order=ranked.concat(S.map((s,i)=>({...s,i})).filter(s=>!s.games));
+  document.getElementById("leaderboard").innerHTML=order.map((s,k)=>`
+    <div class="lbrow ${k===0&&s.games?"first":""}">
+      <div class="rk display">${s.games?k+1:"–"}</div>
+      <div class="nm">${dot(s.i)}${BOWLERS[s.i]}<div class="bar"><i style="width:${s.games?Math.max(8,100*s.avg/maxAvg):0}%;--c:${COLORS[s.i]}">${s.games?`<b class="ball" style="--c:${COLORS[s.i]}"></b>`:""}</i></div></div>
+      <div class="st"><b>${s.games?s.avg.toFixed(1):"–"}</b><small>Avg</small></div>
+      <div class="st"><b>${s.high||"–"}</b><small>High</small></div>
+      <div class="st opt"><b>${pct(s.strikes,s.firstBalls)}</b><small>Strike</small></div>
+      <div class="st opt"><b>${pct(s.spares,s.chances)}</b><small>Spare</small></div>
+    </div>`).join("");
+
+  // tiles
+  const TC=["var(--gold)","var(--red)","var(--blue)","var(--orange)"]; let ti=0;
+  const pin=(x,sc)=>`<g transform="translate(${x} ${40-100*sc}) scale(${sc})"><path d="M20 2C27 2 29 10 27 17C26 21 24 24 24 28C24 33 33 42 33 60C33 78 28 92 26 98L14 98C12 92 7 78 7 60C7 42 16 33 16 28C16 24 14 21 13 17C11 10 13 2 20 2Z" fill="currentColor"/></g>`;
+  const ICONS=[`<svg class="ic" viewBox="0 0 40 40">${pin(13,.38)}</svg>`,`<svg class="ic" viewBox="0 0 40 40">${pin(1,.32)+pin(13,.38)+pin(27,.32)}</svg>`,
+    `<svg class="ic" viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 12l16 16M28 12l-16 16" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`,
+    `<svg class="ic" viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M27 11L13 29" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`];
+  const tile=(k,v,w,d)=>`<div class="card tile" style="--tc:${TC[ti%4]}"><span style="color:${TC[ti%4]}">${ICONS[ti++%4]}</span><div class="k">${k}</div><div class="v display">${v}</div><div class="w">${w}</div><div class="d">${d}</div></div>`;
+  let tiles="";
+  if(games.length){
+    const hg=leaders(S,"high"), hs=leaders(S,"highSeries"), ms=leaders(S,"strikes"), mp=leaders(S,"spares");
+    tiles+=tile("High game",hg.best,names(hg.who),hg.who.length===1?fmtDate(S[hg.who[0]].highDay):"tied");
+    tiles+=tile("Best day (series)",hs.best,names(hs.who),hs.who.length===1?fmtDate(S[hs.who[0]].highSeriesDay):"tied");
+    tiles+=tile("Most strikes",ms.best,names(ms.who),`${S.reduce((a,s)=>a+s.strikes,0)} strikes in all`);
+    tiles+=tile("Most spares",mp.best,names(mp.who),`${S.reduce((a,s)=>a+s.spares,0)} spares in all`);
+  } else ["High game","Best day (series)","Most strikes","Most spares"].forEach(k=>tiles+=tile(k,"–","",""));
+  document.getElementById("tiles").innerHTML=tiles;
+
+  document.getElementById("legend").innerHTML=BOWLERS.map((b,i)=>`<span>${dot(i)}${b}</span>`).join("");
+  renderChart(ds.filter(d=>perDay[d].some(p=>p.games)),perDay);
+
+  // totals by day table
+  const shown=ds.filter(d=>perDay[d].some(p=>p.games)).reverse();
+  let h=`<thead><tr><th>Day</th>${BOWLERS.map((b,i)=>`<th>${dot(i)}${b.split(" ")[0]}</th>`).join("")}<th>Team</th></tr></thead><tbody>`;
+  shown.forEach(d=>{
+    const row=perDay[d], best=Math.max(...row.map(p=>p.games?p.total:-1));
+    h+=`<tr><td>${fmtDate(d)}</td>${row.map(p=>`<td class="${p.games&&p.total===best?"best":""}">${p.games?p.total:"–"}${p.games&&p.total===best?`<span class="star">★</span>`:""}${p.games&&p.games<3?`<span class="games">${p.games} of 3 games</span>`:""}</td>`).join("")}<td><b>${row.reduce((a,p)=>a+p.total,0)}</b></td></tr>`;
+  });
+  if(!shown.length) h+=`<tr><td colspan="6" class="empty">No finished games for this filter yet.</td></tr>`;
+  h+=`</tbody>`;
+  if(shown.length) h+=`<tfoot><tr><td>Pins in all</td>${S.map(s=>`<td>${s.pins||"–"}</td>`).join("")}<td>${S.reduce((a,s)=>a+s.pins,0)}</td></tr></tfoot>`;
+  document.getElementById("byDate").innerHTML=h;
+}
+
+function renderChart(ds,perDay){
+  const box=document.getElementById("chart"), tip=document.getElementById("tip");
+  box.querySelectorAll("svg,.empty").forEach(n=>n.remove());
+  if(!ds.length){ box.insertAdjacentHTML("afterbegin",`<div class="empty">No finished games for this filter yet.</div>`); return; }
+  const W=Math.max(300,Math.round(box.clientWidth||1000)),H=W<600?240:320,m={l:40,r:8,t:50,b:34};
+  const max=Math.max(...ds.flatMap(d=>perDay[d].map(p=>p.total)));
+  const step = max>600?200:max>300?100:max>150?50:25;
+  const top=Math.ceil(max/step)*step||step;
+  const bwPre=Math.min(36,((W-m.l-m.r)/ds.length*0.7-6)/4); m.t=Math.max(14,bwPre+8);
+  const y=v=>m.t+(H-m.t-m.b)*(1-v/top);
+  const gw=(W-m.l-m.r)/ds.length, bw=Math.min(36,(gw*0.7-6)/4);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Series total by day for each bowler">`;
+  for(let v=0;v<=top;v+=step) s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)" stroke-width="1"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  ds.forEach((d,di)=>{
+    const cx=m.l+gw*di+gw/2, x0=cx-(bw*4+6)/2;
+    perDay[d].forEach((p,bi)=>{
+      if(!p.games) return;
+      const x=x0+bi*(bw+2), yy=y(p.total), R=bw/2, bx=x+R, by=yy-R+1, sw=Math.max(6,bw*.46);
+      s+=`<rect x="${bx-sw/2}" y="${yy}" width="${sw}" height="${y(0)-yy}" fill="${COLORS[bi]}" opacity=".55"/>`;
+      s+=`<circle cx="${bx}" cy="${by}" r="${R}" fill="${COLORS[bi]}"/><circle cx="${bx-R*.32}" cy="${by-R*.3}" r="${R*.38}" fill="#fff" opacity=".22"/>`;
+      s+=`<g fill="#1c0c03"><circle cx="${bx-R*.28}" cy="${by-R*.32}" r="${R*.15}"/><circle cx="${bx+R*.18}" cy="${by-R*.42}" r="${R*.15}"/><circle cx="${bx-R*.1}" cy="${by+R*.12}" r="${R*.17}"/></g>`;
+      s+=`<rect class="hit" x="${x-1}" y="${m.t}" width="${bw+2}" height="${y(0)-m.t}" fill="transparent" data-d="${d}" data-b="${bi}"/>`;
+    });
+    s+=`<text x="${cx}" y="${H-12}" text-anchor="middle">${fmtDate(d,true)}</text>`;
+  });
+  s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)" stroke-width="1"/></svg>`;
+  box.insertAdjacentHTML("afterbegin",s);
+  const svg=box.querySelector("svg");
+  svg.addEventListener("mousemove",e=>{
+    const r=e.target.closest(".hit"); if(!r){ tip.style.opacity=0; return; }
+    const d=r.dataset.d, bi=+r.dataset.b, p=perDay[d][bi], rect=box.getBoundingClientRect();
+    tip.innerHTML=`<b>${BOWLERS[bi]}</b><br>${fmtDate(d)}<br>Series <b>${p.total}</b> · ${p.games} game${p.games===1?"":"s"} · avg ${(p.total/p.games).toFixed(1)}`;
+    tip.style.left=(e.clientX-rect.left)+"px"; tip.style.top=(e.clientY-rect.top)+"px"; tip.style.opacity=1;
+  });
+  svg.addEventListener("mouseleave",()=>tip.style.opacity=0);
+}
+
+function renderHistory(){
+  const {games}=collect(filteredDays());
+  const best=Math.max(0,...games.map(g=>g.score));
+  let h=`<tr><th>Day</th><th>Game</th><th>Bowler</th><th>Score</th><th>Strikes</th><th>Spares</th><th>Open frames</th></tr>`;
+  games.sort((a,b)=>b.day.localeCompare(a.day)||a.g-b.g||a.bi-b.bi)
+    .forEach(r=>h+=`<tr><td>${fmtDate(r.day)}</td><td>${r.g}</td><td style="text-align:left">${dot(r.bi)}${BOWLERS[r.bi]}</td><td class="${r.score===best?"best":""}"><b>${r.score}</b>${r.score===best?`<span class="star">★</span>`:""}</td><td>${r.st}</td><td>${r.sp}</td><td>${r.op}</td></tr>`);
+  if(!games.length) h+=`<tr><td colspan="7" class="empty">No finished games for this filter yet.</td></tr>`;
+  document.getElementById("historyTable").innerHTML=h;
+}
+
+let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(renderDashboard,150);});
+function renderStats(){ renderFilters(); renderDashboard(); renderHistory(); }
+function render(){ renderDays(); renderSheet(); renderDaySummary(); renderStats(); }
+
+/* ---------- events ---------- */
+document.getElementById("sheet").addEventListener("input",e=>{
+  const el=e.target; if(el.tagName!=="INPUT") return;
+  const bi=+el.dataset.b, i=+el.dataset.f, k=+el.dataset.k, b=BOWLERS[bi];
+  const frames=getGame(curDay,curGame,b).map(f=>f.slice());
+  const fr=frames[i];
+  const s=normalize(el.value,fr,i,k);
+  if(s===null){ el.classList.add("err"); el.value=""; setTimeout(()=>el.classList.remove("err"),600); return; }
+  fr[k]=s;
+  for(let j=k+1;j<fr.length;j++){ if(!rollEnabled(fr,i,j) || normalize(fr[j],fr,i,j)!==fr[j]) fr[j]=""; }
+  setGame(curDay,curGame,b,frames); persist();
+  renderSheet(); renderDaySummary(); renderStats();
+  if(s){
+    const boxes=[...document.querySelectorAll(`#sheet input[data-b="${bi}"]`)];
+    const idx=boxes.findIndex(x=>+x.dataset.f===i&&+x.dataset.k===k);
+    const next=boxes.slice(idx+1).find(x=>!x.disabled);
+    if(next){ next.focus(); next.select(); }
+  } else {
+    const same=document.querySelector(`#sheet input[data-b="${bi}"][data-f="${i}"][data-k="${k}"]`); same&&same.focus();
+  }
+});
+document.getElementById("sheet").addEventListener("focusin",e=>{ if(e.target.tagName==="INPUT") e.target.select(); });
+document.getElementById("gameBtns").addEventListener("click",e=>{ const g=e.target.dataset.g; if(g){ curGame=+g; renderDays(); renderSheet(); } });
+document.getElementById("daySel").addEventListener("change",e=>{ curDay=e.target.value; curGame=1; renderDays(); renderSheet(); renderDaySummary(); });
+document.getElementById("addDayBtn").addEventListener("click",()=>{
+  const d=document.getElementById("newDate").value; if(!d){ document.getElementById("newDate").focus(); return; }
+  data[d] ||= {}; curDay=d; curGame=1; persist(); render();
+});
+document.getElementById("delDayBtn").addEventListener("click",()=>{
+  if(!curDay) return;
+  const btn=document.getElementById("delDayBtn");
+  if(!btn.dataset.armed){ btn.dataset.armed="1"; btn.textContent="Tap again to delete "+fmtDate(curDay,true); setTimeout(()=>{ delete btn.dataset.armed; btn.textContent="Delete day"; },4000); return; }
+  delete btn.dataset.armed; btn.textContent="Delete day";
+  delete data[curDay]; curDay=null; persist(); render();
+});
+document.getElementById("openBtn").addEventListener("click",openDB);
+document.getElementById("newBtn").addEventListener("click",newDB);
+document.getElementById("downloadBtn").addEventListener("click",downloadCSV);
+document.getElementById("fileInput").addEventListener("change",async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{ data=loadCSV(await f.text()); curDay=null; persist(); render(); setStatus("Loaded "+f.name+". Remember to click “Download CSV” to save changes.", true); }
+  catch(err){ setStatus(err.message,true); }
+  e.target.value="";
+});
+document.getElementById("seasonSel").addEventListener("change",()=>{ document.getElementById("dateSel").value="all"; renderStats(); });
+document.getElementById("dateSel").addEventListener("change",renderStats);
+function showTab(name){
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.tab===name));
+  ["dash","entry","hist","data"].forEach(t=>document.getElementById("tab-"+t).classList.toggle("hidden",t!==name));
+  document.getElementById("filters").classList.toggle("hidden",!(name==="dash"||name==="hist"));
+  try{ localStorage.setItem("bowlingTab",name); }catch(e){}
+}
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>showTab(t.dataset.tab)));
+
+/* ---------- start ---------- */
+try{ data=JSON.parse(localStorage.getItem(LS_KEY))||{}; }catch(e){ data={}; }
+document.getElementById("newDate").value=new Date().toLocaleDateString("en-CA");
+if(!hasFS){ document.getElementById("openBtn").textContent="Load CSV"; document.getElementById("newBtn").classList.add("hidden"); }
+try{ const t=localStorage.getItem("bowlingTab"); showTab(["dash","entry","hist","data"].includes(t)?t:"dash"); }catch(e){ showTab("dash"); }
+(async()=>{
+  const emb=(document.getElementById("scoresCsv")||{}).textContent||"";
+  if(emb.trim()){
+    embeddedMode=true; data=loadCSV(emb);
+    ["openBtn","newBtn"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+    const help=document.getElementById("dataHelp"); if(help) help.textContent="These are the scores from bowling_scores.csv, one row per frame for each bowler and game. They're updated for you from the project chat. Tap Download CSV for a copy of the file.";
+    render(); describeLink(); return;
+  }
+  if(location.protocol.startsWith("http")){
+    try{
+      const r=await fetch("/api/csv",{cache:"no-store"});
+      if(r.ok){
+        serverMode=true;
+        const fromFile=loadCSV(await r.text());
+        const local=data; data=fromFile;
+        let merged=false;
+        for(const d in local) for(const k in local[d]) if(!(data[d]&&data[d][k]&&hasRolls(data[d][k])) && hasRolls(local[d][k])){ (data[d] ||= {})[k]=local[d][k]; merged=true; }
+        for(const d in local) data[d] ||= {};
+        ["openBtn","newBtn"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+        document.getElementById("downloadBtn").textContent="Download a backup copy";
+        if(merged) persist();
+      }
+    }catch(e){}
+  }
+  if(!serverMode && window.claude && typeof window.claude.use==="function"){ render(); if(await startDb()) return; }
+  render(); describeLink();
+})();
+</script>
+</body>
+</html>

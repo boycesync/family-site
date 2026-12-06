@@ -1,0 +1,39 @@
+# Family Christmas Party Sign-Up
+
+A shared sign-up sheet. Anyone with the family password can add groups and tasks, and sign up as themselves or for multiple spots. A sidebar shows who's coming: people RSVP with their party size, and the page keeps a running headcount. Runs entirely on Cloudflare (Pages + Functions + D1), free tier is plenty.
+
+```
+public/index.html                         landing page (boycesync.com)
+public/napolitanchristmas2026/index.html  the sign-up sheet (boycesync.com/napolitanchristmas2026)
+public/rollingroakians/index.html         bowling league scores (boycesync.com/rollingroakians)
+functions/api/[[path]].js  the API (login, tasks, groups, signups, attendees)
+schema.sql                 database tables
+```
+
+## Deploy
+
+1. **Push to GitHub.** Put this folder's contents at the root of a new repo.
+2. **Create the database.** Cloudflare dashboard → Storage & Databases → D1 → Create database (name it `christmas-signup`). Open its **Console** tab, paste in everything from `schema.sql`, and run it.
+3. **Create the Pages project.** Workers & Pages → Create → Pages → Connect to Git → pick the repo.
+   - Framework preset: None
+   - Build command: *(leave empty)*
+   - Build output directory: `public`
+4. **Connect the database and set the password.** In the Pages project → Settings:
+   - Bindings → Add → D1 database → variable name **`DB`** → pick `christmas-signup`
+   - Variables and Secrets → Add → name **`PARTY_PASSWORD`**, type Secret, value = your family password
+   - Add both for Production (and Preview if you use it), then redeploy (Deployments → Retry deployment).
+5. **Add your domain.** Pages project → Custom domains → add `boycesync.com` (the landing page is at `/`, the sign-up sheet at `/napolitanchristmas2026`).
+
+## Customizing
+
+- Event details (date, place, and the Start / Dinner / Games / Dessert times in the sidebar): the `schedule`, `date` and `place` entries in the same `EVENT` block.
+- Title and subtitle: the `EVENT` block at the top of the `<script>` in `public/napolitanchristmas2026/index.html`.
+- Change the password: edit `PARTY_PASSWORD` and redeploy. Everyone gets logged out.
+
+## Notes
+
+- The attendees table is created automatically the first time the page loads, so a database set up before the sidebar existed keeps working. `schema.sql` also includes it for new setups.
+
+- One shared password for everyone; there are no individual accounts, so anyone can edit or remove any entry. That is intentional for a family sheet.
+- Sessions last 60 days via a secure, HttpOnly cookie.
+- The page refreshes itself every 20 seconds.

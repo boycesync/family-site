@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BoyceSync</title>
+<meta name="description" content="BoyceSync — building things that keep everyone in sync.">
+<meta name="theme-color" content="#05060f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#05060f; --cyan:#35e0ff; --violet:#8b5cff; --ink:#e8ecff; --muted:#8a92b8; }
+  * { box-sizing:border-box; }
+  html,body { height:100%; margin:0; }
+  body { background:var(--bg); color:var(--ink); font-family:"Space Grotesk",system-ui,sans-serif; overflow:hidden; display:grid; place-items:center; }
+  /* animated perspective grid */
+  .grid { position:fixed; inset:auto -50% -10% -50%; height:65%; background:
+      linear-gradient(transparent 0 95%, rgba(53,224,255,.35) 96%),
+      linear-gradient(90deg, transparent 0 95%, rgba(139,92,255,.35) 96%);
+    background-size:60px 60px; transform:perspective(500px) rotateX(62deg); animation:move 3s linear infinite;
+    mask-image:linear-gradient(to top,#000 20%,transparent 95%); -webkit-mask-image:linear-gradient(to top,#000 20%,transparent 95%); }
+  @keyframes move { to { background-position:0 60px; } }
+  .glow { position:fixed; width:70vmax; height:70vmax; border-radius:50%; filter:blur(90px); opacity:.35; pointer-events:none; }
+  .g1 { background:var(--violet); top:-35vmax; left:-20vmax; animation:float 14s ease-in-out infinite alternate; }
+  .g2 { background:var(--cyan); bottom:-45vmax; right:-25vmax; opacity:.22; animation:float 18s ease-in-out infinite alternate-reverse; }
+  @keyframes float { to { transform:translate(6vmax,4vmax) scale(1.08); } }
+  main { position:relative; z-index:1; text-align:center; padding:24px; max-width:720px; }
+  .tag { display:inline-flex; align-items:center; gap:8px; font:400 .8rem "JetBrains Mono",monospace; color:var(--cyan); letter-spacing:.12em; text-transform:uppercase;
+    border:1px solid rgba(53,224,255,.35); border-radius:99px; padding:6px 14px; background:rgba(53,224,255,.06); }
+  .dot { width:7px; height:7px; border-radius:50%; background:var(--cyan); box-shadow:0 0 10px var(--cyan); animation:pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity:.25; } }
+  h1 { margin:26px 0 12px; font-weight:700; font-size:clamp(2.8rem,10vw,5.6rem); letter-spacing:-.03em; line-height:1;
+    background:linear-gradient(100deg,#fff 10%,var(--cyan) 50%,var(--violet) 90%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  h1 span { font-weight:300; }
+  p { margin:0 auto; max-width:30em; color:var(--muted); font-size:clamp(1rem,2.6vw,1.2rem); font-weight:300; line-height:1.55; }
+  .links { margin:38px auto 0; display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+  .card { display:block; text-decoration:none; color:var(--ink); text-align:left; min-width:250px; padding:16px 20px; border-radius:14px;
+    border:1px solid rgba(139,92,255,.4); background:linear-gradient(135deg,rgba(139,92,255,.12),rgba(53,224,255,.07)); backdrop-filter:blur(6px);
+    transition:transform .2s,border-color .2s,box-shadow .2s; }
+  .card:hover, .card:focus-visible { transform:translateY(-3px); border-color:var(--cyan); box-shadow:0 0 24px rgba(53,224,255,.25); outline:none; }
+  .card small { display:block; font:400 .7rem "JetBrains Mono",monospace; color:var(--cyan); letter-spacing:.12em; text-transform:uppercase; }
+  .card b { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-top:4px; font-size:1.2rem; font-weight:500; }
+  .card b span { color:var(--cyan); transition:transform .2s; }
+  .card:hover b span { transform:translateX(4px); }
+  footer { position:fixed; bottom:16px; left:0; right:0; text-align:center; z-index:1; font:400 .75rem "JetBrains Mono",monospace; color:#4d5478; }
+  @media (prefers-reduced-motion:reduce) { * { animation:none !important; } }
+</style>
+</head>
+<body>
+  <div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div>
+  <main>
+    <div class="tag"><span class="dot"></span> Online</div>
+    <h1>Boyce<span>Sync</span></h1>
+    <p>Small tools and projects that keep everyone in sync.</p>
+    <nav class="links" aria-label="Projects">
+      <a class="card" href="/rollingroakians/"><small>Bowling league</small><b>Rolling Roakians <span>&rarr;</span></b></a>
+    </nav>
+  </main>
+  <footer>&copy; <span id="y"></span> BoyceSync</footer>
+  <script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+</body>
+</html>

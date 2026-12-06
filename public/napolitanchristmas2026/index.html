@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Buon Natale — Napolitan Christmas 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,500&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --red:#c8102e; --green:#006b3c; --gold:#b8892b; --bg:#fbf5e9; --card:#fffdf8; --ink:#2b221c; --muted:#76695d; --line:#eadfc9; --serif:"Playfair Display",Georgia,serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.45 Lato,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg) radial-gradient(circle at 1px 1px,rgba(184,137,43,.13) 1px,transparent 0) 0 0/22px 22px; color:var(--ink); }
+  header { position:relative; background:var(--green); color:#fff; padding:30px 16px 26px; text-align:center; }
+  header::after { content:""; position:absolute; left:0; right:0; bottom:-8px; height:8px; background:linear-gradient(90deg,var(--green) 33.3%,#fff 33.3% 66.6%,var(--red) 66.6%); box-shadow:0 1px 0 var(--line); }
+  .orn { letter-spacing:.5em; font-size:1.1rem; opacity:.95; }
+  header h1 { margin:6px 0 0; font-family:var(--serif); font-weight:800; font-size:2.1rem; letter-spacing:.01em; }
+  header p { margin:6px 0 0; font-family:var(--serif); font-style:italic; font-size:1.05rem; opacity:.95; }
+  main { max-width:760px; margin:0 auto; padding:26px 16px 16px; }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  button { font:inherit; cursor:pointer; border-radius:10px; border:1px solid var(--line); background:#fff; padding:9px 14px; color:var(--ink); }
+  button.primary { background:var(--red); border-color:var(--red); color:#fff; }
+  button.green { background:var(--green); border-color:var(--green); color:#fff; }
+  button.danger { color:var(--red); border-color:var(--red); }
+  button.link { border:none; background:none; padding:2px 6px; color:var(--muted); font-size:.85rem; text-decoration:underline; }
+  button:disabled { opacity:.5; }
+  .group { margin-bottom:22px; }
+  .group-head { display:flex; align-items:center; justify-content:space-between; border-bottom:2px solid var(--gold); margin-bottom:10px; }
+  .group-head h2 { margin:0; font-family:var(--serif); font-size:1.3rem; color:var(--red); }
+  .task { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px; }
+  .task-top { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+  .task h3 { margin:0; font-family:var(--serif); font-size:1.08rem; }
+  .task { border-left:4px solid var(--green); }
+  .notes { color:var(--muted); font-size:.92rem; margin-top:2px; }
+  .badge { white-space:nowrap; font-size:.8rem; padding:2px 9px; border-radius:99px; background:#eef6f0; color:var(--green); border:1px solid #cfe5d6; }
+  .badge.full { background:#f3eeee; color:var(--muted); border-color:var(--line); }
+  .people { list-style:none; margin:8px 0 0; padding:0; }
+  .people li { display:flex; align-items:center; gap:6px; padding:5px 0; border-top:1px dashed var(--line); }
+  .people .who { flex:1; }
+  .people .note { color:var(--muted); font-size:.88rem; }
+  .x { border:none; background:none; color:var(--muted); font-size:1.1rem; padding:0 6px; }
+  .task-actions { margin-top:10px; display:flex; gap:8px; align-items:center; }
+  .empty { text-align:center; color:var(--muted); padding:40px 10px; }
+  dialog { border:none; border-radius:14px; padding:0; width:min(92vw,440px); box-shadow:0 10px 40px rgba(0,0,0,.3); }
+  dialog::backdrop { background:rgba(0,0,0,.4); }
+  form { padding:18px; display:grid; gap:12px; }
+  form h2 { margin:0; font-family:var(--serif); color:var(--red); }
+  label { display:grid; gap:4px; font-size:.9rem; color:var(--muted); }
+  input, select, textarea { font:inherit; padding:9px 10px; border:1px solid #cfc5b8; border-radius:8px; width:100%; color:var(--ink); }
+  .hint { font-size:.8rem; color:var(--muted); }
+  .err { color:var(--red); font-size:.9rem; min-height:1.2em; }
+  .row { display:flex; gap:8px; justify-content:flex-end; }
+  main.with-side { max-width:1080px; }
+  .layout { display:grid; grid-template-columns:minmax(0,1fr) 280px; gap:26px; align-items:start; }
+  .side { position:sticky; top:16px; background:var(--card); border:1px solid var(--line); border-top:5px solid var(--red); border-radius:14px; padding:14px 16px 16px; }
+  .side h2 { margin:0; font-family:var(--serif); font-size:1.25rem; color:var(--red); }
+  .side .sub { color:var(--muted); font-size:.85rem; margin:0 0 10px; }
+  .headcount { display:flex; align-items:baseline; gap:8px; padding:8px 0 10px; border-bottom:2px solid var(--gold); margin-bottom:6px; }
+  .headcount b { font-family:var(--serif); font-size:2rem; color:var(--green); line-height:1; }
+  .headcount span { color:var(--muted); font-size:.9rem; }
+  .side ul { list-style:none; margin:0 0 12px; padding:0; max-height:60vh; overflow:auto; }
+  .side li { display:flex; align-items:center; gap:4px; padding:6px 0; border-top:1px dashed var(--line); }
+  .side li:first-child { border-top:none; }
+  .side li .who { flex:1; min-width:0; }
+  .side li .note { display:block; color:var(--muted); font-size:.82rem; }
+  .side .none { color:var(--muted); font-size:.9rem; padding:6px 0 12px; }
+  .side button.green { width:100%; }
+  .details { margin-top:18px; padding-top:14px; border-top:2px solid var(--gold); }
+  .details .when { margin:0 0 8px; font-size:.92rem; }
+  .details .when b { display:block; color:var(--ink); }
+  .details .when span { color:var(--muted); }
+  .sched { list-style:none; margin:0; padding:0; }
+  .sched li { display:grid; grid-template-columns:28px 1fr auto; align-items:center; gap:8px; padding:7px 0; border-top:1px dashed var(--line); }
+  .sched li:first-child { border-top:none; }
+  .sched .ic { font-size:1.15rem; text-align:center; }
+  .sched .lbl b { font-family:var(--serif); color:var(--green); }
+  .sched .lbl span { display:block; color:var(--muted); font-size:.8rem; }
+  .sched time { font-weight:700; color:var(--red); white-space:nowrap; }
+  @media (max-width:820px) {
+    .layout { grid-template-columns:1fr; gap:18px; }
+    .side { position:static; }
+    .side ul { max-height:none; }
+  }
+  .login { max-width:340px; margin:40px auto; background:var(--card); border-top:5px solid var(--red) !important; border:1px solid var(--line); border-radius:14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="orn">🎄 🍷 🧀 🍝 🎄</div>
+  <h1 id="title">Buon Natale!</h1>
+  <p id="subtitle">Napolitan Christmas 2026 — sign up to bring something or lend a hand</p>
+</header>
+<main id="app"></main>
+<dialog id="dlg"></dialog>
+
+<script>
+// ---- Edit these to customize ----
+const EVENT = {
+  title: 'Buon Natale!',
+  subtitle: 'Napolitan Christmas 2026 — sign up to bring something or lend a hand',
+  // Event details shown in the sidebar under "Who's coming". Replace 'TBD' with real times.
+  date: 'Date TBD',
+  place: '',
+  schedule: [
+    { icon: '🎄', it: 'Benvenuti', en: 'Start',   time: 'TBD' },
+    { icon: '🍝', it: 'Cena',      en: 'Dinner',  time: 'TBD' },
+    { icon: '🎲', it: 'Giochi',    en: 'Games',   time: 'TBD' },
+    { icon: '🍰', it: 'Dolci',     en: 'Dessert', time: 'TBD' },
+  ],
+};
+document.getElementById('title').textContent = EVENT.title;
+document.getElementById('subtitle').textContent = EVENT.subtitle;
+
+let state = { groups: [], tasks: [], signups: [] };
+const app = document.getElementById('app');
+const dlg = document.getElementById('dlg');
+let pollTimer = null;
+
+function h(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) {
+    if (c == null || c === false) continue;
+    e.append(c.nodeType ? c : document.createTextNode(c));
+  }
+  return e;
+}
+
+async function api(path, method = 'GET', body) {
+  const r = await fetch('/api/' + path, {
+    method,
+    headers: body ? { 'content-type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined,
+    credentials: 'same-origin',
+  });
+  const data = await r.json().catch(() => ({}));
+  if (r.status === 401 && path !== 'login') { showLogin(); throw new Error('auth'); }
+  if (!r.ok) throw new Error(data.error || 'Something went wrong');
+  return data;
+}
+
+// ---- Login ----
+function showLogin() {
+  clearInterval(pollTimer);
+  if (dlg.open) dlg.close();
+  const err = h('div', { class: 'err' });
+  const pw = h('input', { type: 'password', placeholder: 'Family password', autocomplete: 'current-password', required: true });
+  const form = h('form', { class: 'login', onsubmit: async (e) => {
+    e.preventDefault(); err.textContent = '';
+    try { await api('login', 'POST', { password: pw.value }); start(); }
+    catch (ex) { err.textContent = ex.message; pw.select(); }
+  } }, h('h2', {}, 'Entra, famiglia!'), pw, err, h('button', { class: 'primary', type: 'submit' }, 'Buon Natale — come on in'));
+  app.classList.remove('with-side');
+  app.replaceChildren(form);
+  pw.focus();
+}
+
+// ---- Data ----
+async function load() {
+  try { state = await api('state'); render(); } catch (e) { if (e.message !== 'auth') console.error(e); }
+}
+async function start() {
+  await load();
+  clearInterval(pollTimer);
+  pollTimer = setInterval(() => { if (!document.hidden && !dlg.open) load(); }, 20000);
+}
+
+// ---- Generic form dialog ----
+function openForm({ title, fields, submit = 'Save', onSubmit, onDelete, deleteLabel = 'Delete' }) {
+  const err = h('div', { class: 'err' });
+  const inputs = {};
+  const els = fields.map((f) => {
+    let input;
+    if (f.type === 'select') {
+      input = h('select', {}, f.options.map((o) => h('option', { value: o.value, selected: String(o.value) === String(f.value ?? '') }, o.label)));
+    } else if (f.type === 'textarea') {
+      input = h('textarea', { rows: 2, maxlength: f.max || 300 }); input.value = f.value || '';
+    } else {
+      input = h('input', { type: f.type || 'text', maxlength: f.max || 120, min: f.min, max: f.type === 'number' ? f.maxNum : undefined, placeholder: f.placeholder || '', required: f.required });
+      input.value = f.value ?? '';
+    }
+    inputs[f.name] = input;
+    return h('label', {}, f.label, input, f.hint && h('span', { class: 'hint' }, f.hint));
+  });
+  const submitBtn = h('button', { class: 'primary', type: 'submit' }, submit);
+  const form = h('form', { onsubmit: async (e) => {
+    e.preventDefault(); err.textContent = ''; submitBtn.disabled = true;
+    const vals = Object.fromEntries(Object.entries(inputs).map(([k, el]) => [k, el.value]));
+    try { await onSubmit(vals); dlg.close(); await load(); }
+    catch (ex) { if (ex.message !== 'auth') err.textContent = ex.message; }
+    submitBtn.disabled = false;
+  } },
+    h('h2', {}, title), els, err,
+    h('div', { class: 'row' },
+      onDelete && h('button', { type: 'button', class: 'danger', onclick: async () => {
+        if (!confirm('Are you sure? This can\'t be undone.')) return;
+        try { await onDelete(); dlg.close(); await load(); } catch (ex) { err.textContent = ex.message; }
+      } }, deleteLabel),
+      h('button', { type: 'button', onclick: () => dlg.close() }, 'Cancel'),
+      submitBtn));
+  dlg.replaceChildren(form);
+  dlg.showModal();
+  const first = form.querySelector('input,select,textarea'); if (first && !first.value) first.focus();
+}
+
+const savedName = () => { try { return localStorage.getItem('party_name') || ''; } catch { return ''; } };
+const saveName = (n) => { try { localStorage.setItem('party_name', n); } catch {} };
+
+// ---- Actions ----
+function groupOptions() {
+  return [{ value: '', label: '— No group —' }, ...state.groups.map((g) => ({ value: g.id, label: g.name }))];
+}
+
+function taskDialog(task) {
+  const fields = [
+    { name: 'title', label: 'Task', required: true, value: task?.title, placeholder: 'e.g. Bring a dessert' },
+    { name: 'group_id', label: 'Group', type: 'select', options: groupOptions(), value: task?.group_id },
+  ];
+  if (!task) fields.push({ name: 'new_group', label: 'Or create a new group', placeholder: 'e.g. Food, Setup, Cleanup', hint: 'Leave blank to use the group above' });
+  fields.push(
+    { name: 'needed', label: 'How many people / items are needed?', type: 'number', min: 0, maxNum: 200, value: task?.needed ?? 0, hint: '0 = no limit' },
+    { name: 'notes', label: 'Notes (optional)', type: 'textarea', value: task?.notes },
+  );
+  openForm({
+    title: task ? 'Edit task' : 'Add a task', fields, submit: task ? 'Save' : 'Add task',
+    onSubmit: async (v) => {
+      let gid = v.group_id || null;
+      if (v.new_group && v.new_group.trim()) gid = (await api('groups', 'POST', { name: v.new_group })).id;
+      const body = { title: v.title, group_id: gid, needed: v.needed, notes: v.notes };
+      if (task) await api('tasks/' + task.id, 'PATCH', body); else await api('tasks', 'POST', body);
+    },
+    onDelete: task && (() => api('tasks/' + task.id, 'DELETE')),
+    deleteLabel: 'Delete task',
+  });
+}
+
+function groupDialog(group) {
+  openForm({
+    title: group ? 'Edit group' : 'Add a group',
+    fields: [{ name: 'name', label: 'Group name', required: true, value: group?.name, placeholder: 'e.g. Food, Drinks, Setup' }],
+    submit: group ? 'Save' : 'Add group',
+    onSubmit: (v) => group ? api('groups/' + group.id, 'PATCH', v) : api('groups', 'POST', v),
+    onDelete: group && (() => api('groups/' + group.id, 'DELETE')),
+    deleteLabel: 'Delete group',
+  });
+  if (group) dlg.querySelector('.row').insertAdjacentElement('beforebegin', h('div', { class: 'hint' }, 'Deleting a group keeps its tasks — they just move to “Other”.'));
+}
+
+function attendeeDialog(person) {
+  openForm({
+    title: person ? 'Edit RSVP' : 'Ci sarò! — I\'m coming',
+    fields: [
+      { name: 'name', label: 'Your name', required: true, value: person ? person.name : savedName(), max: 60, placeholder: 'e.g. The Russo family' },
+      { name: 'guests', label: 'How many people in your party?', type: 'number', min: 1, maxNum: 50, value: person?.guests ?? 1, hint: 'Count yourself too.' },
+      { name: 'note', label: 'Note (optional)', max: 200, value: person?.note, placeholder: 'e.g. arriving late, 2 kids' },
+    ],
+    submit: person ? 'Save' : 'Count us in!',
+    onSubmit: async (v) => {
+      if (!person) saveName(v.name.trim());
+      if (person) await api('attendees/' + person.id, 'PATCH', v); else await api('attendees', 'POST', v);
+    },
+    onDelete: person && (() => api('attendees/' + person.id, 'DELETE')),
+    deleteLabel: 'Remove',
+  });
+}
+
+function sidebar() {
+  const people = state.attendees || [];
+  const total = people.reduce((n, p) => n + p.guests, 0);
+  return h('aside', { class: 'side', 'aria-label': 'Attendees' },
+    h('h2', {}, 'Chi viene?'),
+    h('p', { class: 'sub' }, 'Who\'s coming'),
+    h('div', { class: 'headcount' }, h('b', {}, String(total)), h('span', {}, total === 1 ? 'person coming' : 'people coming')),
+    people.length
+      ? h('ul', {}, people.map((p) =>
+          h('li', {},
+            h('span', { class: 'who' }, p.name, p.guests > 1 ? ` ×${p.guests}` : '', p.note && h('span', { class: 'note' }, p.note)),
+            h('button', { class: 'link', title: 'Edit', 'aria-label': 'Edit ' + p.name, onclick: () => attendeeDialog(p) }, 'Edit'))))
+      : h('div', { class: 'none' }, 'No RSVPs yet. Be the first!'),
+    h('button', { class: 'green', onclick: () => attendeeDialog() }, '+ I\'m coming'),
+    eventDetails());
+}
+
+function eventDetails() {
+  return h('section', { class: 'details', 'aria-label': 'Event details' },
+    h('h2', {}, 'Il programma'),
+    h('p', { class: 'sub' }, 'Event details'),
+    (EVENT.date || EVENT.place) && h('p', { class: 'when' }, EVENT.date && h('b', {}, EVENT.date), EVENT.place && h('span', {}, EVENT.place)),
+    h('ul', { class: 'sched' }, (EVENT.schedule || []).map((x) =>
+      h('li', {},
+        h('span', { class: 'ic', 'aria-hidden': 'true' }, x.icon),
+        h('span', { class: 'lbl' }, h('b', {}, x.it), h('span', {}, x.en)),
+        h('time', {}, x.time)))));
+}
+
+function signupDialog(task, left) {
+  const fields = [
+    { name: 'name', label: 'Your name', required: true, value: savedName(), max: 60 },
+    { name: 'qty', label: 'How many?', type: 'number', min: 1, maxNum: left ?? 50, value: 1, hint: 'Signing up for more than one? Bringing two dishes, or two of you helping? Enter the number.' },
+    { name: 'note', label: 'Note (optional)', max: 200, placeholder: 'e.g. mac & cheese' },
+  ];
+  openForm({
+    title: 'Sign up: ' + task.title, fields, submit: 'Count me in!',
+    onSubmit: async (v) => { saveName(v.name.trim()); await api(`tasks/${task.id}/signups`, 'POST', v); },
+  });
+}
+
+// ---- Render ----
+function taskCard(t) {
+  const people = state.signups.filter((s) => s.task_id === t.id);
+  const filled = people.reduce((n, s) => n + s.qty, 0);
+  const left = t.needed ? Math.max(0, t.needed - filled) : null;
+  const full = t.needed > 0 && left === 0;
+  const badge = t.needed ? `${filled} / ${t.needed} filled` : filled ? `${filled} signed up` : 'open';
+  return h('div', { class: 'task' },
+    h('div', { class: 'task-top' },
+      h('div', {}, h('h3', {}, t.title), t.notes && h('div', { class: 'notes' }, t.notes)),
+      h('span', { class: 'badge' + (full ? ' full' : '') }, full ? 'Full' : badge)),
+    people.length > 0 && h('ul', { class: 'people' }, people.map((s) =>
+      h('li', {},
+        h('span', { class: 'who' }, s.name, s.qty > 1 ? ` ×${s.qty}` : '', s.note && h('span', { class: 'note' }, ' — ' + s.note)),
+        h('button', { class: 'x', title: 'Remove', 'aria-label': 'Remove ' + s.name, onclick: async () => {
+          if (!confirm(`Remove ${s.name} from "${t.title}"?`)) return;
+          try { await api('signups/' + s.id, 'DELETE'); await load(); } catch (e) { alert(e.message); }
+        } }, '×')))),
+    h('div', { class: 'task-actions' },
+      h('button', { class: 'green', disabled: full, onclick: () => signupDialog(t, left) }, full ? 'Full' : 'Sign up'),
+      h('button', { class: 'link', onclick: () => taskDialog(t) }, 'Edit task')));
+}
+
+function render() {
+  const byGroup = new Map(state.groups.map((g) => [g.id, []]));
+  const other = [];
+  for (const t of state.tasks) (byGroup.get(t.group_id) || other).push(t);
+
+  const sections = state.groups.map((g) =>
+    h('section', { class: 'group' },
+      h('div', { class: 'group-head' }, h('h2', {}, g.name), h('button', { class: 'link', onclick: () => groupDialog(g) }, 'Edit group')),
+      byGroup.get(g.id).length ? byGroup.get(g.id).map(taskCard) : h('div', { class: 'notes' }, 'No tasks in this group yet.')));
+  if (other.length) sections.push(h('section', { class: 'group' }, h('div', { class: 'group-head' }, h('h2', {}, state.groups.length ? 'Other' : 'Tasks')), other.map(taskCard)));
+
+  app.classList.add('with-side');
+  app.replaceChildren(h('div', { class: 'layout' }, h('div', { class: 'tasks' },
+    h('div', { class: 'bar' },
+      h('button', { class: 'primary', onclick: () => taskDialog() }, '+ Add task'),
+      h('button', { onclick: () => groupDialog() }, '+ Add group'),
+      h('button', { class: 'link', onclick: async () => { await api('logout', 'POST').catch(() => {}); showLogin(); } }, 'Log out')),
+    ...(sections.length ? sections : [h('div', { class: 'empty' }, 'Nothing on the table yet — add the first task! 🍝')])),
+    sidebar()));
+}
+
+start();
+</script>
+</body>
+</html>
