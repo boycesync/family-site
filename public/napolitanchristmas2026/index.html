@@ -48,6 +48,7 @@
   .task-top { align-items:center; }
   .task-info { min-width:0; }
   .title-row { display:flex; align-items:baseline; gap:2px; flex-wrap:wrap; }
+  .su-edit { font-size:.75rem; padding:0 4px; }
   .title-row .edit { font-size:.75rem; padding:0 4px; }
   .task-side { display:flex; align-items:center; gap:8px; flex-shrink:0; }
   .task-side button.green, .bar button:not(.link) { padding:4px 12px; font-size:.85rem; border-radius:8px; }
@@ -377,6 +378,21 @@ function eventDetails() {
         h('time', {}, x.time)))));
 }
 
+function editSignupDialog(task, su, maxQty) {
+  openForm({
+    title: 'Edit sign-up: ' + task.title,
+    fields: [
+      { name: 'name', label: 'Name(s)', required: true, value: su.name, max: 60, placeholder: 'e.g. Marco & Giulia' },
+      { name: 'qty', label: 'How many?', type: 'number', min: 1, maxNum: maxQty ?? 50, value: su.qty },
+      { name: 'note', label: 'Note (optional)', max: 200, value: su.note },
+    ],
+    submit: 'Save',
+    onSubmit: (v) => api('signups/' + su.id, 'PATCH', v),
+    onDelete: () => api('signups/' + su.id, 'DELETE'),
+    deleteLabel: 'Remove sign-up',
+  });
+}
+
 function signupDialog(task, left) {
   const fields = [
     { name: 'name', label: 'Your name', required: true, value: savedName(), max: 60 },
@@ -407,6 +423,7 @@ function taskCard(t) {
     people.length > 0 && h('ul', { class: 'people' }, people.map((s) =>
       h('li', {},
         h('span', { class: 'who' }, s.name, s.qty > 1 ? ` ×${s.qty}` : '', s.note && h('span', { class: 'note' }, ' — ' + s.note)),
+        h('button', { class: 'link su-edit', 'aria-label': 'Edit ' + s.name, onclick: () => editSignupDialog(t, s, t.needed ? left + s.qty : null) }, 'Edit'),
         h('button', { class: 'x', title: 'Remove', 'aria-label': 'Remove ' + s.name, onclick: async () => {
           if (!confirm(`Remove ${s.name} from "${t.title}"?`)) return;
           try { await api('signups/' + s.id, 'DELETE'); await load(); } catch (e) { alert(e.message); }

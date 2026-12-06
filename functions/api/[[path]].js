@@ -240,6 +240,36 @@ async function handle({ request, env, params }) {
   }
 
   // ---- Signups ----
+  if (a === 'signups' && id && method === 'PATCH') {
+    const name = clean(body.name, 60);
+    if (!name) return json({ error: 'A name is required' }, 400);
+    const qty = int(body.qty, 1, 50, 1);
+    const note = clean(body.note, 200);
+    // Only allow if the task still has room, not counting this sign-up's own spots
+    const r = await db
+      .prepare(
+        `UPDATE signups SET name = ?2, qty = ?3, note = ?4
+         WHERE id = ?1 AND EXISTS (
+           SELECT 1 FROM tasks t WHERE t.id = signups.task_id AND
+           (t.needed = 0 OR (SELECT COALESCE(SUM(qty),0) FROM signups o WHERE o.task_id = t.id AND o.id <> ?1) + ?3 <= t.needed)
+         )`
+      )
+      .bind(num, name, qty, note)
+      .run();
+    if (r.meta.changes === 0) {
+      const t = await db
+        .prepare(
+          `SELECT t.needed, (SELECT COALESCE(SUM(qty),0) FROM signups o WHERE o.task_id = t.id AND o.id <> ?1) AS others
+           FROM signups s JOIN tasks t ON t.id = s.task_id WHERE s.id = ?1`
+        )
+        .bind(num)
+        .first();
+      if (!t) return json({ error: 'That sign-up no longer exists' }, 404);
+      const left = Math.max(0, t.needed - t.others);
+      return json({ error: `Only ${left} spot${left === 1 ? '' : 's'} available for this sign-up.` }, 409);
+    }
+    return json({ ok: true });
+  }
   if (a === 'signups' && id && method === 'DELETE') {
     await db.prepare('DELETE FROM signups WHERE id=?').bind(num).run();
     return json({ ok: true });
