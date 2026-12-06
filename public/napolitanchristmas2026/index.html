@@ -41,9 +41,13 @@
   .people .who { flex:1; }
   .people .note { color:var(--muted); font-size:.88rem; }
   .x { border:none; background:none; color:var(--muted); font-size:1.1rem; padding:0 6px; }
-  .task-actions { margin-top:6px; display:flex; gap:6px; align-items:center; }
-  .task-actions button.green { padding:4px 12px; font-size:.85rem; border-radius:8px; }
-  .task-actions button.link { font-size:.8rem; }
+  .task-top { align-items:center; }
+  .task-info { min-width:0; }
+  .title-row { display:flex; align-items:baseline; gap:2px; flex-wrap:wrap; }
+  .title-row .edit { font-size:.75rem; padding:0 4px; }
+  .task-side { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+  .task-side button.green { padding:4px 12px; font-size:.85rem; border-radius:8px; }
+  .task-side button.green:disabled { opacity:.45; }
   .task .badge { font-size:.72rem; padding:1px 8px; }
   .empty { text-align:center; color:var(--muted); padding:40px 10px; }
   dialog { border:none; border-radius:14px; padding:0; width:min(92vw,440px); box-shadow:0 10px 40px rgba(0,0,0,.3); }
@@ -388,18 +392,19 @@ function taskCard(t) {
   const badge = t.needed ? `${filled} / ${t.needed} filled` : filled ? `${filled} signed up` : 'open';
   return h('div', { class: 'task' },
     h('div', { class: 'task-top' },
-      h('div', {}, h('h3', {}, t.title), t.notes && h('div', { class: 'notes' }, t.notes)),
-      h('span', { class: 'badge' + (full ? ' full' : '') }, full ? 'Full' : badge)),
+      h('div', { class: 'task-info' },
+        h('div', { class: 'title-row' }, h('h3', {}, t.title), h('button', { class: 'link edit', onclick: () => taskDialog(t) }, 'Edit')),
+        t.notes && h('div', { class: 'notes' }, t.notes)),
+      h('div', { class: 'task-side' },
+        h('span', { class: 'badge' + (full ? ' full' : '') }, full ? 'Full' : badge),
+        !full && h('button', { class: 'green', onclick: () => signupDialog(t, left) }, 'Sign up'))),
     people.length > 0 && h('ul', { class: 'people' }, people.map((s) =>
       h('li', {},
         h('span', { class: 'who' }, s.name, s.qty > 1 ? ` ×${s.qty}` : '', s.note && h('span', { class: 'note' }, ' — ' + s.note)),
         h('button', { class: 'x', title: 'Remove', 'aria-label': 'Remove ' + s.name, onclick: async () => {
           if (!confirm(`Remove ${s.name} from "${t.title}"?`)) return;
           try { await api('signups/' + s.id, 'DELETE'); await load(); } catch (e) { alert(e.message); }
-        } }, '×')))),
-    h('div', { class: 'task-actions' },
-      h('button', { class: 'green', disabled: full, onclick: () => signupDialog(t, left) }, full ? 'Full' : 'Sign up'),
-      h('button', { class: 'link', onclick: () => taskDialog(t) }, 'Edit task')));
+        } }, '×')))));
 }
 
 function render() {
