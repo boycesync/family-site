@@ -27,7 +27,8 @@
   button:disabled { opacity:.5; }
   .group { margin-bottom:22px; }
   .group-head { display:flex; align-items:center; justify-content:space-between; border-bottom:2px solid var(--gold); margin-bottom:10px; }
-  .group-head h2 { margin:0; font-family:var(--serif); font-size:1.3rem; color:var(--red); }
+  .group-head h2 { margin:0; font-family:var(--serif); font-size:1.02rem; color:var(--red); }
+  .sheet-title { margin:14px 0 10px; font-family:var(--serif); font-size:1.25rem; color:var(--red); }
   .task { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 12px; margin-bottom:7px; }
   .task-top { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
   .task h3 { margin:0; font-family:var(--serif); font-size:1rem; }
@@ -420,6 +421,7 @@ function render() {
 
   app.classList.add('with-side');
   app.replaceChildren(h('div', { class: 'layout' }, h('div', { class: 'tasks' },
+    h('h2', { class: 'sheet-title' }, 'Sign up sheet'),
     h('div', { class: 'bar' },
       h('button', { class: 'primary', onclick: () => taskDialog() }, '+ Add task'),
       h('button', { onclick: () => groupDialog() }, '+ Add group'),
