@@ -239,7 +239,6 @@ function taskDialog(task) {
     { name: 'title', label: 'Task', required: true, value: task?.title, placeholder: 'e.g. Bring a dessert' },
     { name: 'group_id', label: 'Group', type: 'select', options: groupOptions(), value: task?.group_id },
   ];
-  if (!task) fields.push({ name: 'new_group', label: 'Or create a new group', placeholder: 'e.g. Food, Setup, Cleanup', hint: 'Leave blank to use the group above' });
   fields.push(
     { name: 'needed', label: 'How many people / items are needed?', type: 'number', min: 0, maxNum: 200, value: task?.needed ?? 0, hint: '0 = no limit' },
     { name: 'notes', label: 'Notes (optional)', type: 'textarea', value: task?.notes },
@@ -247,8 +246,7 @@ function taskDialog(task) {
   openForm({
     title: task ? 'Edit task' : 'Add a task', fields, submit: task ? 'Save' : 'Add task',
     onSubmit: async (v) => {
-      let gid = v.group_id || null;
-      if (v.new_group && v.new_group.trim()) gid = (await api('groups', 'POST', { name: v.new_group })).id;
+      const gid = v.group_id || null;
       const body = { title: v.title, group_id: gid, needed: v.needed, notes: v.notes };
       if (task) await api('tasks/' + task.id, 'PATCH', body); else await api('tasks', 'POST', body);
     },
