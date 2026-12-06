@@ -28,6 +28,9 @@
   .group { margin-bottom:22px; }
   .group-head { display:flex; align-items:center; justify-content:space-between; border-bottom:2px solid var(--gold); margin-bottom:10px; }
   .group-head h2 { margin:0; font-family:var(--serif); font-size:1.02rem; color:var(--red); }
+  .group-actions { display:flex; align-items:center; gap:4px; }
+  .add-to-group { font-size:.78rem; padding:2px 9px; margin-bottom:4px; border-radius:99px; color:var(--green); border-color:#cfe5d6; background:#eef6f0; }
+  .add-to-group:hover { background:#e2f0e6; }
   .sheet-title { margin:14px 0 10px; font-family:var(--serif); font-size:1.25rem; color:var(--red); }
   .task { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 12px; margin-bottom:7px; }
   .task-top { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
@@ -239,10 +242,10 @@ function groupOptions() {
   return [{ value: '', label: '— No group —' }, ...state.groups.map((g) => ({ value: g.id, label: g.name }))];
 }
 
-function taskDialog(task) {
+function taskDialog(task, groupId) {
   const fields = [
     { name: 'title', label: 'Task', required: true, value: task?.title, placeholder: 'e.g. Bring a dessert' },
-    { name: 'group_id', label: 'Group', type: 'select', options: groupOptions(), value: task?.group_id },
+    { name: 'group_id', label: 'Group', type: 'select', options: groupOptions(), value: task ? task.group_id : groupId },
   ];
   fields.push(
     { name: 'needed', label: 'How many people / items are needed?', type: 'number', min: 0, maxNum: 200, value: task?.needed ?? 0, hint: '0 = no limit' },
@@ -415,7 +418,10 @@ function render() {
 
   const sections = state.groups.map((g) =>
     h('section', { class: 'group' },
-      h('div', { class: 'group-head' }, h('h2', {}, g.name), h('button', { class: 'link', onclick: () => groupDialog(g) }, 'Edit group')),
+      h('div', { class: 'group-head' }, h('h2', {}, g.name),
+        h('div', { class: 'group-actions' },
+          h('button', { class: 'add-to-group', onclick: () => taskDialog(null, g.id) }, '+ Add task to group'),
+          h('button', { class: 'link', onclick: () => groupDialog(g) }, 'Edit group'))),
       byGroup.get(g.id).length ? byGroup.get(g.id).map(taskCard) : h('div', { class: 'notes' }, 'No tasks in this group yet.')));
   if (other.length) sections.push(h('section', { class: 'group' }, h('div', { class: 'group-head' }, h('h2', {}, state.groups.length ? 'Other' : 'Tasks')), other.map(taskCard)));
 
