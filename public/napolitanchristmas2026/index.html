@@ -50,7 +50,9 @@
   .title-row { display:flex; align-items:baseline; gap:2px; flex-wrap:wrap; }
   .title-row .edit { font-size:.75rem; padding:0 4px; }
   .task-side { display:flex; align-items:center; gap:8px; flex-shrink:0; }
-  .task-side button.green { padding:4px 12px; font-size:.85rem; border-radius:8px; }
+  .task-side button.green, .bar button:not(.link) { padding:4px 12px; font-size:.85rem; border-radius:8px; }
+  .bar { align-items:center; gap:6px; }
+  .bar button.link { font-size:.8rem; }
   .task-side button.green:disabled { opacity:.45; }
   .task .badge { font-size:.72rem; padding:1px 8px; }
   .empty { text-align:center; color:var(--muted); padding:40px 10px; }
