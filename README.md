@@ -26,7 +26,7 @@ schema.sql                 database tables
 
 ## Customizing
 
-- Event details (date, place, and the Start / Dinner / Games / Dessert times in the sidebar): the `schedule`, `date` and `place` entries in the same `EVENT` block.
+- Event details (date, place, and the Arrival / Dinner / Games / Dessert times in the sidebar): the `schedule`, `date` and `place` entries in the same `EVENT` block.
 - Title and subtitle: the `EVENT` block at the top of the `<script>` in `public/napolitanchristmas2026/index.html`.
 - Change the password: edit `PARTY_PASSWORD` and redeploy. Everyone gets logged out.
 
