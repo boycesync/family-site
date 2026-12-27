@@ -5,6 +5,7 @@
 
 import { json, validToken, getCookie, clean } from '../[[path]].js';
 import list from '../../../public/movies/films.json';
+import syrupExport from '../../../data/letterboxd/cinemasyrup.json';
 import fredExport from '../../../data/letterboxd/fredfilmstone.json';
 
 const REFRESH_MS = 30 * 60 * 1000;
@@ -16,12 +17,12 @@ const STARTERS = [
   ['fredfilmstone', 'FredFilmstone'],
 ];
 // Letterboxd exports kept in the repository. A newer one, here or imported on the page, replaces an older one.
-const EXPORTS = { fredfilmstone: fredExport };
+const EXPORTS = { cinemasyrup: syrupExport, fredfilmstone: fredExport };
 let tableReady = false; // created on first use, so existing databases keep working
 
 // ---- Matching ----
 const norm = (s) =>
-  s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^\p{L}\p{N}]+/gu, '');
+  s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/×/g, 'x').replace(/&/g, 'and').replace(/[^\p{L}\p{N}]+/gu, '');
 
 // Letterboxd titles that differ from the list's
 const ALIASES = { thefantastic4firststeps: 'thefantasticfourfirststeps', se7en: 'seven' };
