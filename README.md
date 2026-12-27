@@ -6,6 +6,9 @@ A shared sign-up sheet. Anyone with the family password can add groups and tasks
 public/index.html                         landing page (boycesync.com)
 public/napolitanchristmas2026/index.html  the sign-up sheet (boycesync.com/napolitanchristmas2026)
 public/rollingroakians/index.html         bowling league scores (boycesync.com/rollingroakians)
+public/movies/index.html               box office by year and our Letterboxd ratings (boycesync.com/movies)
+public/movies/films.json               the movie lists
+functions/api/movies/[[path]].js  the top movies API
 functions/api/[[path]].js  the API (login, tasks, groups, signups, attendees)
 schema.sql                 database tables
 ```
@@ -33,6 +36,14 @@ The 2026 sign-up sheet is read-only. The page has no editing controls, and the A
 - Event details (date, place, and the Arrival / Dinner / Games / Dessert times in the sidebar): the `schedule`, `date` and `place` entries in the same `EVENT` block.
 - Title and subtitle: the `EVENT` block at the top of the `<script>` in `public/napolitanchristmas2026/index.html`.
 - Change the password: edit `PARTY_PASSWORD` and redeploy. Everyone gets logged out.
+
+## Top movies
+
+- Uses the same database and family password as the sign-up sheet. Its table is created the first time the page loads.
+- Anyone can view the page. Adding, importing or removing accounts (the **Manage accounts** button) needs the family password.
+- Ratings refresh from each person's public Letterboxd feed when someone opens the page, at most every 30 minutes. The GitHub Actions workflow `.github/workflows/letterboxd.yml` also requests the page's data every 3 hours, so new diary entries are picked up when nobody visits. The feed only holds the latest few diary entries (10 when checked in December 2026), so import each person's Letterboxd export once for full history.
+- `films.json` holds each year's 50 highest-grossing movies worldwide, its 50 highest in the US and Canada, and every Best Picture nominee, as `[title, worldwide gross, rank or null, 0 | 1 nominee | 2 winner, Rotten Tomatoes score or null, its page there or null, US and Canada gross or null]`. The page's year slider has a start and an end; for several years it shows the top 50 across all of them. It is a snapshot from Wikipedia (which quotes the Rotten Tomatoes scores) and does not update by itself.
+- `data/letterboxd/` holds films and ratings from Letterboxd exports that are built into the site.
 
 ## Notes
 

@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Top Movies · BoyceSync</title>
+<meta name="description" content="The biggest movies of each year at the box office, with our Letterboxd ratings and what we still have to watch.">
+<meta name="theme-color" content="#5c1420">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Movie theater palette: velvet, marquee lightbox, black letters, popcorn yellow */
+  :root {
+    color-scheme:light;
+    --velvet:#5c1420; --velvet-deep:#430c16; --velvet-ink:#f8e4d6; --velvet-muted:#dcaea6;
+    --box:#fdf8e6; --letter:#17130f; --rail:#d9d0b4;
+    --paper:#fffdf6; --ink:#211a15; --muted:#6f6359; --line:#e8dfcb; --hover:#faf4e2;
+    --corn:#f6c437; --red:#b3202f;
+    --display:"League Gothic","Arial Narrow",Impact,sans-serif;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--velvet); color:var(--velvet-ink); font:400 1rem/1.5 Archivo,system-ui,sans-serif; }
+  .wrap { max-width:1000px; margin:0 auto; padding:18px 20px 60px; }
+  a { color:inherit; }
+  button, input, select { font:inherit; color:inherit; }
+  button { cursor:pointer; }
+  :focus-visible { outline:3px solid var(--corn); outline-offset:2px; }
+  [hidden] { display:none !important; }
+
+  .home { display:inline-block; padding:6px 0; font-size:.9rem; color:var(--velvet-muted); text-decoration:none; }
+  .home:hover { color:var(--velvet-ink); text-decoration:underline; }
+
+  /* The marquee: a sign on top, a frame of chasing bulbs, and a lit letterboard */
+  .marquee { margin:6px 0 30px; text-align:center; font-family:var(--display); text-transform:uppercase; }
+  .sign { display:inline-block; position:relative; z-index:1; margin-bottom:-2px; padding:9px 34px 9px; background:var(--red); color:#fff3cf; border:4px solid var(--corn); border-bottom:0;
+    border-radius:14px 14px 0 0; font-size:clamp(1.5rem,5vw,2.3rem); line-height:1; letter-spacing:.08em; text-shadow:0 0 14px rgba(255,214,110,.85); }
+  .frame { position:relative; padding:26px; background:#2a070d; border-radius:10px; box-shadow:0 0 90px rgba(255,214,120,.34),0 14px 0 -2px #1b0408; }
+  .bulbs i { position:absolute; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:#fff8d8; box-shadow:0 0 9px 3px rgba(255,200,70,.85); animation:chase 1.2s steps(1) infinite; }
+  .bulbs i:nth-child(3n+2) { animation-delay:-.8s; }
+  .bulbs i:nth-child(3n) { animation-delay:-.4s; }
+  @keyframes chase { 0% { background:#fff8d8; box-shadow:0 0 9px 3px rgba(255,200,70,.85); } 67% { background:#a8762a; box-shadow:none; } }
+  .board { padding:0 18px; background:radial-gradient(ellipse at center,#fffdf2 30%,#fbeebc); color:var(--letter); }
+  .board h1, .board p { margin:0; font-weight:400; }
+  .board h1 { font-size:clamp(2.7rem,11vw,6.6rem); line-height:1; padding:14px 0 10px; border-bottom:3px solid var(--rail); letter-spacing:.03em; }
+  .board h1 span { display:inline-block; }
+  .board p { font-size:clamp(1.35rem,4.6vw,2.3rem); line-height:1.15; padding:10px 0 12px; letter-spacing:.05em; }
+  .board p b { font-weight:400; color:var(--red); }
+
+  /* One quiet line per person */
+  .people { display:flex; flex-wrap:wrap; gap:4px 28px; margin:10px 0 0; padding:0 10px; font-size:.88rem; }
+  .ticket { display:flex; align-items:center; gap:10px; flex:1 1 240px; min-width:0; }
+  .ticket a { flex:none; font-weight:600; color:var(--velvet-ink); text-decoration:none; }
+  .ticket a:hover { text-decoration:underline; }
+  .bar { flex:1; min-width:40px; height:6px; border-radius:3px; background:#8d4a52; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--corn); }
+  .empty { background:var(--velvet-deep); border-radius:6px; padding:18px 20px; margin:22px 0; }
+  .empty p { margin:0 0 12px; max-width:38em; }
+
+  .solid, .quiet { border-radius:6px; padding:9px 16px; font-weight:600; border:1px solid transparent; }
+  .solid { background:var(--corn); color:var(--letter); }
+  .solid:hover { background:#ffd65c; }
+  .quiet { background:none; border-color:currentColor; }
+  .quiet:hover { background:rgba(127,90,60,.16); }
+  button:disabled { opacity:.55; cursor:default; }
+
+  /* The list */
+  /* The filter bar */
+  .tools { display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:6px; background:var(--velvet-deep); }
+  .tools #q { flex:1 1 110px; height:34px; min-width:0; padding:4px 8px; border:1px solid #8d4a52; border-radius:5px; background:#34080f; color:var(--velvet-ink); font-size:.88rem; }
+  .tools ::placeholder { color:var(--velvet-muted); opacity:1; }
+  .tools select { height:34px; min-width:0; padding:4px 8px; border:1px solid #8d4a52; border-radius:5px; background:#34080f; color:var(--velvet-ink); font-size:.88rem; }
+  .years { display:flex; align-items:center; gap:12px; flex:2 1 300px; min-width:0; }
+  .years output { font:400 1.75rem/1 var(--display); letter-spacing:.04em; color:var(--corn); font-variant-numeric:tabular-nums; min-width:104px; }
+  /* Two sliders on one track. Each is inset by one handle, so the handles sit side by side when both years match. */
+  .span { --knob:18px; position:relative; flex:1; min-width:0; height:34px; cursor:pointer; touch-action:pan-y; }
+  .span::before, .span::after { content:""; position:absolute; top:14px; height:6px; left:0; right:0; border-radius:3px; background:#8d4a52; }
+  .span::after { left:var(--a,0); right:var(--b,0); background:var(--corn); }
+  .span input { position:absolute; z-index:1; top:0; left:0; width:calc(100% - var(--knob)); height:34px; margin:0; background:none; appearance:none; -webkit-appearance:none; pointer-events:none; }
+  .span #to { left:var(--knob); }
+  .span input::-webkit-slider-runnable-track { height:34px; background:none; }
+  .span input::-moz-range-track { height:34px; background:none; }
+  .span input::-webkit-slider-thumb { -webkit-appearance:none; width:var(--knob); height:26px; margin-top:4px; border:2px solid var(--velvet-deep); border-radius:9px 3px 3px 9px; background:var(--corn); pointer-events:auto; cursor:grab; }
+  .span input::-moz-range-thumb { box-sizing:border-box; width:var(--knob); height:26px; border:2px solid var(--velvet-deep); border-radius:9px 3px 3px 9px; background:var(--corn); pointer-events:auto; cursor:grab; }
+  .span #to::-webkit-slider-thumb { border-radius:3px 9px 9px 3px; }
+  .span #to::-moz-range-thumb { border-radius:3px 9px 9px 3px; }
+  .span input:focus-visible { outline:none; }
+  .span input:focus-visible::-webkit-slider-thumb { background:#fff; }
+  .span input:focus-visible::-moz-range-thumb { background:#fff; }
+  .check { display:flex; align-items:center; gap:6px; font-size:.88rem; white-space:nowrap; cursor:pointer; }
+  .check input { width:17px; height:17px; margin:0; accent-color:var(--corn); }
+  .pick { display:flex; gap:10px; min-width:0; margin:0; padding:0; border:0; font-size:.88rem; white-space:nowrap; }
+  .pick label { display:flex; align-items:center; gap:5px; cursor:pointer; }
+  .pick input { width:16px; height:16px; margin:0; accent-color:var(--corn); }
+  .hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  dialog input { width:100%; height:44px; min-width:0; padding:9px 11px; border:1px solid #b9ab93; border-radius:6px; background:#fff; color:var(--ink); font-size:1rem; }
+
+  /* Every movie is its own strip of letterboard */
+  .films { list-style:none; margin:14px 0 0; padding:0; display:grid; gap:10px; }
+  .strip { display:grid; grid-template-columns:62px minmax(0,1fr) auto; align-items:center; column-gap:14px; padding:12px 18px 12px 8px; border:5px solid var(--letter); border-radius:5px;
+    background:linear-gradient(var(--rail),var(--rail)) 0 0/100% 2px no-repeat,linear-gradient(var(--rail),var(--rail)) 0 100%/100% 2px no-repeat,linear-gradient(#fffdf2,#fcf1cc); color:var(--letter); }
+  .rank { text-align:center; font:400 2.3rem/1 var(--display); color:var(--red); font-variant-numeric:tabular-nums; }
+  .strip h3 { margin:0; font:400 clamp(1.75rem,3.5vw,2.35rem)/1.08 var(--display); text-transform:uppercase; letter-spacing:.035em; overflow-wrap:anywhere; }
+  .strip h3 a { text-decoration:none; }
+  .strip h3 a:hover { text-decoration:underline; text-decoration-thickness:3px; }
+  .oscar { display:inline-block; margin-top:5px; padding:1px 8px; border:1px solid #8a6a12; border-radius:4px; font-size:.8rem; font-weight:600; color:#6b5210; }
+  .oscar.won { background:#8a6a12; color:#fff; }
+  .made { margin-right:8px; font-size:.92rem; font-weight:600; color:#5f5347; }
+  .stats { display:flex; margin:0; text-align:center; }
+  .stats div { width:112px; padding:0 6px; border-left:2px solid var(--rail); }
+  .stats dt { font-size:.76rem; font-weight:600; color:#5f5347; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stats dd { margin:0; font:400 1.75rem/1.15 var(--display); letter-spacing:.03em; white-space:nowrap; }
+  .stats .no { font:400 .92rem/2 Archivo,system-ui,sans-serif; letter-spacing:0; color:#6f6359; }
+  .stats .star { color:var(--red); }
+  .none { padding:26px 18px 34px; margin:14px 0 0; border-radius:6px; background:var(--paper); text-align:center; color:var(--muted); }
+  .source { margin:20px 0 0; font-size:.88rem; color:var(--velvet-muted); }
+  .bottom { display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; margin-top:20px; }
+  .bottom .source { margin:0; flex:1 1 300px; }
+
+  dialog { width:min(540px,calc(100vw - 28px)); max-height:calc(100dvh - 28px); overflow:auto; border:0; border-radius:8px; padding:22px; background:var(--paper); color:var(--ink); }
+  dialog::backdrop { background:rgba(20,4,8,.72); }
+  dialog h2 { margin:0 0 10px; font:400 2rem/1.1 var(--display); letter-spacing:.03em; }
+  dialog h3 { margin:22px 0 6px; font-size:1rem; }
+  dialog p { margin:0 0 12px; }
+  dialog form { display:grid; gap:10px; }
+  dialog form label { display:grid; gap:4px; font-size:.9rem; font-weight:500; }
+  .account { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 0; border-top:1px solid var(--line); }
+  .account div { flex:1 1 150px; min-width:0; overflow-wrap:anywhere; }
+  .account small { display:block; color:var(--muted); }
+  .account button { padding:6px 12px; font-size:.9rem; }
+  .msg { margin:12px 0 0; font-weight:500; }
+  .msg.bad { color:var(--red); }
+  .close { margin-top:18px; }
+  @media (max-width:980px) { .tools { flex-wrap:wrap; } }
+  @media (max-width:600px) {
+    .ticket { flex:1 1 100%; }
+    .ticket a { width:7.6em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .wrap { padding:12px 12px 40px; }
+    .frame { padding:20px; }
+    .bulbs i { width:9px; height:9px; margin:-4.5px 0 0 -4.5px; }
+    .board { padding:0 8px; }
+    .strip { grid-template-columns:44px minmax(0,1fr); column-gap:8px; padding:10px 10px 8px 4px; border-width:4px; }
+    .rank { font-size:1.9rem; align-self:start; padding-top:1px; }
+    .stats { grid-column:1 / -1; margin:9px 0 0 6px; padding-top:7px; border-top:2px solid var(--rail); }
+    .stats div { flex:1 1 0; width:auto; min-width:0; }
+    .stats div:first-child { border-left:0; }
+    .stats div { display:flex; flex-direction:column; justify-content:flex-end; padding:0 3px; }
+    .stats dt { white-space:normal; font-size:.7rem; line-height:1.15; }
+    .tools { flex-wrap:wrap; }
+    .years { flex:1 1 100%; }
+    .span { --knob:24px; }
+    .check .long { display:none; }
+    .tools #q { flex:1 1 90px; font-size:16px; }
+    .tools select { flex:0 1 auto; font-size:16px; }
+    .pick { flex:1 1 auto; }
+  }
+  @media (max-width:370px) {
+    .stats { display:grid; grid-template-columns:1fr 1fr; row-gap:8px; }
+    .stats div:nth-child(odd) { border-left:0; }
+  }
+  @media (prefers-reduced-motion:reduce) { .bulbs i { animation:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="home" href="/">&larr; BoyceSync</a>
+  <header class="marquee">
+    <div class="sign">Now showing</div>
+    <div class="frame" id="frame">
+      <div class="bulbs" id="bulbs" aria-hidden="true"></div>
+      <div class="board">
+        <h1 id="heading">Top movies</h1>
+        <p id="tagline">Ranked by worldwide box office</p>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="tools" aria-label="Choose movies">
+      <div class="years">
+        <output id="yearShown" for="from to"></output>
+        <div class="span" id="span"><input id="from" type="range" aria-label="First year"><input id="to" type="range" aria-label="Last year"></div>
+      </div>
+      <input id="q" type="search" autocomplete="off" placeholder="Find a movie" aria-label="Find a movie">
+      <select id="sort" aria-label="Sort by"><option value="gross">By box office</option><option value="tomato">By Rotten Tomatoes</option></select>
+      <fieldset class="pick">
+        <legend class="hidden">Box office</legend>
+        <label><input type="radio" name="gross" value="global" checked> Global</label>
+        <label><input type="radio" name="gross" value="domestic"> Domestic</label>
+      </fieldset>
+      <label class="check"><input id="oscars" type="checkbox"><span>Best Picture<span class="long"> nominees</span></span></label>
+      <span class="hidden" id="shown" aria-live="polite"></span>
+    </section>
+    <div id="people"></div>
+    <ol class="films" id="films" aria-label="Movies"></ol>
+    <p class="none" id="none" hidden></p>
+    <div class="bottom">
+      <p class="source" id="source"></p>
+      <button class="quiet" id="manage" type="button">Manage accounts</button>
+    </div>
+  </main>
+</div>
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+
+<script>
+// Same question and answer as the family sign-up page. The answer is the PARTY_PASSWORD secret in Cloudflare.
+const QUESTION = 'Nickname for Helen and Marie’s dad, also Sylvester Stallone’s character, in all capital letters';
+
+const $ = (id) => document.getElementById(id);
+function h(tag, props = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k in el) el[k] = v;
+    else el.setAttribute(k, v);
+  }
+  el.append(...kids.filter((k) => k != null && k !== false));
+  return el;
+}
+
+let list = { years: {} };
+let members = [];
+let signedIn = false;
+let loadError = '';
+
+const plain = (s) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const has = (m, id) => id in m.films;
+function money(n) {
+  if (!n) return 'Not reported';
+  if (n >= 1e9) return `$${(n / 1e9).toFixed(2)}B`;
+  if (n >= 1e6) return `$${(n / 1e6).toFixed(n < 1e7 ? 1 : 0)}M`;
+  return `$${Math.round(n / 1e3)}K`;
+}
+
+const span = () => [Number($('from').value), Number($('to').value)];
+const spanText = () => { const [a, b] = span(); return a === b ? String(a) : `${a}–${b}`; };
+
+const domestic = () => document.querySelector('input[name="gross"]:checked').value === 'domestic';
+
+// Every listed movie from the chosen years, biggest first, by worldwide or by US and Canada box office.
+// Each year's own top 50 is listed for both, so the top 50 of any span is complete.
+function allFilms() {
+  const [a, b] = span();
+  const films = [];
+  for (let y = a; y <= b; y++) {
+    for (const [title, world, rank, oscar, tomato, page, home] of list.years[y] || []) {
+      films.push({ id: `${y}|${title}`, year: y, title, gross: domestic() ? home : world, listed: domestic() ? !!home : !!rank, oscar, tomato, page });
+    }
+  }
+  films.sort((x, y) => y.gross - x.gross);
+  films.forEach((f, i) => { f.rank = i < 50 && f.listed ? i + 1 : null; });
+  return films;
+}
+// The top 50 of those years, or their Best Picture nominees when that box is ticked
+const currentFilms = () => allFilms().filter((f) => ($('oscars').checked ? f.oscar : f.rank));
+const mean = (nums) => (nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null);
+const when = (ms) => new Date(ms).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+async function api(path, method = 'GET', body) {
+  const res = await fetch('/api/' + path, {
+    method,
+    headers: body ? { 'content-type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({ error: 'The server did not answer properly. Try again in a minute.' }));
+  if (!res.ok || data.error) throw Object.assign(new Error(data.error || 'Something went wrong.'), { status: res.status });
+  return data;
+}
+
+async function loadMembers() {
+  try {
+    const data = await api('movies');
+    members = data.members;
+    signedIn = data.signedIn;
+    loadError = '';
+  } catch (e) {
+    loadError = e.message;
+  }
+  render();
+}
+
+// ---- Page ----
+function renderPeople() {
+  if (loadError) {
+    $('people').replaceChildren(h('div', { className: 'empty', role: 'alert' },
+      h('p', {}, 'Our ratings could not be loaded. ' + loadError),
+      h('button', { className: 'solid', type: 'button', onclick: loadMembers }, 'Try again')));
+    return;
+  }
+  if (!members.length) {
+    $('people').replaceChildren(h('div', { className: 'empty' },
+      h('p', {}, 'Nobody has been added yet. Add a Letterboxd account to see what they have watched and how they rated it.'),
+      h('button', { className: 'solid', type: 'button', onclick: openManage }, 'Add an account')));
+    return;
+  }
+  const films = currentFilms();
+  $('people').replaceChildren(h('div', { className: 'people' }, ...members.map((m) => {
+    const seen = films.filter((f) => has(m, f.id));
+    const avg = mean(seen.map((f) => m.films[f.id]).filter((r) => r != null));
+    const status = m.error
+      ? `${m.error} ${m.syncedAt ? 'Showing ratings from ' + when(m.syncedAt) + '.' : 'Import an export to fill this in.'}`
+      : !m.importedAt ? 'Recent diary only. Import an export for full history.' : 'Updated ' + when(m.syncedAt || m.importedAt);
+    const summary = `${seen.length} of ${films.length} seen` + (avg == null ? '' : `, ${avg.toFixed(1)} average`);
+    return h('div', { className: 'ticket', title: `${summary}. ${status}` },
+      h('a', { href: `https://letterboxd.com/${m.username}/` }, m.name),
+      h('div', { className: 'bar', role: 'img', 'aria-label': summary }, h('i', { style: `width:${films.length ? (seen.length / films.length) * 100 : 0}%` })),
+      m.error ? h('span', {}, 'Not up to date') : null);
+  })));
+}
+
+function stat(label, value, no) {
+  return h('div', {}, h('dt', { title: label }, label), h('dd', { className: no ? 'no' : '' }, ...value));
+}
+
+// The critics' score, linked to the movie's page there, or to a search when that page is not known
+function tomatoStat(title, score, page) {
+  if (score == null) return stat('Rotten Tomatoes', ['No score'], true);
+  const href = page ? `https://www.rottentomatoes.com/m/${page}` : `https://www.rottentomatoes.com/search?search=${encodeURIComponent(title)}`;
+  return stat('Rotten Tomatoes', [h('a', { href, title: 'See it on Rotten Tomatoes' }, `${score}%`)]);
+}
+
+function memberStat(m, id) {
+  if (!has(m, id)) return stat(m.name, ['Not seen'], true);
+  const r = m.films[id];
+  return r == null ? stat(m.name, ['Seen'], true) : stat(m.name, [h('span', { className: 'star', role: 'img', 'aria-label': 'stars' }, '★'), ` ${r}`]);
+}
+
+// Letters on a real marquee never sit quite straight
+function setLetters(el, text) {
+  el.setAttribute('aria-label', text);
+  el.replaceChildren(...text.split(' ').flatMap((word, w) => [w ? ' ' : '', h('span', { 'aria-hidden': 'true', style: 'white-space:nowrap' },
+    ...[...word].map((c, i) => h('span', { style: `transform:translateY(${((i * 7 + w * 5) % 5) - 2}px) rotate(${(((i * 5 + w * 3) % 7) - 3) * 0.45}deg)` }, c)))]));
+}
+
+function drawBulbs() {
+  const { clientWidth: width, clientHeight: height } = $('frame');
+  const inset = parseFloat(getComputedStyle($('frame')).paddingLeft) / 2;
+  const w = width - inset * 2;
+  const hgt = height - inset * 2;
+  const gap = inset * 2;
+  // An even spacing on each side, walked clockwise so the chase runs around the frame
+  const across = Math.max(2, Math.round(w / gap));
+  const down = Math.max(2, Math.round(hgt / gap));
+  const spots = [];
+  for (let i = 0; i < across; i++) spots.push([(w * i) / across, 0]);
+  for (let i = 0; i < down; i++) spots.push([w, (hgt * i) / down]);
+  for (let i = across; i > 0; i--) spots.push([(w * i) / across, hgt]);
+  for (let i = down; i > 0; i--) spots.push([0, (hgt * i) / down]);
+  $('bulbs').replaceChildren(...spots.map(([x, y]) => h('i', { style: `left:${x + inset}px;top:${y + inset}px` })));
+}
+
+function renderFilms() {
+  const q = plain($('q').value.trim());
+  // A search looks through everything listed for the chosen years, not only the top 50
+  const rows = q ? allFilms().filter((f) => plain(f.title).includes(q) && (f.oscar || !$('oscars').checked)) : currentFilms();
+  const [a, b] = span();
+  // By score, the numbers count down from the best reviewed and movies without a score go last
+  if ($('sort').value === 'tomato') {
+    rows.sort((x, y) => (y.tomato ?? -1) - (x.tomato ?? -1) || y.gross - x.gross);
+    rows.forEach((f, i) => { f.rank = f.tomato == null || q ? null : i + 1; });
+  }
+  $('films').replaceChildren(...rows.map(({ id, year, title, gross, rank, oscar, tomato, page }) => h('li', { className: 'strip' },
+    h('div', { className: 'rank' }, rank ? String(rank) : h('span', { role: 'img', 'aria-label': 'Not ranked', title: 'Not ranked here' }, '–')),
+    h('div', {},
+      h('h3', {}, h('a', { href: `https://letterboxd.com/search/films/${encodeURIComponent(`${title.replace(/[/?#%]/g, ' ')} ${year}`)}/`, title: 'Find on Letterboxd' }, title)),
+      a !== b ? h('span', { className: 'made' }, String(year)) : null,
+      oscar ? h('span', { className: 'oscar' + (oscar === 2 ? ' won' : '') }, oscar === 2 ? 'Best Picture winner' : 'Best Picture nominee') : null),
+    h('dl', { className: 'stats' },
+      stat(domestic() ? 'US & Canada' : 'Box office', [money(gross)], !gross),
+      tomatoStat(title, tomato, page),
+      ...members.map((m) => memberStat(m, id))))));
+  $('none').hidden = !!rows.length;
+  $('none').textContent = $('oscars').checked && !currentFilms().length
+    ? `The Best Picture nominees for ${spanText()} have not been announced yet.`
+    : 'No movies match. Try another search or more years.';
+  $('shown').textContent = `${rows.length} ${rows.length === 1 ? 'movie' : 'movies'}`;
+}
+
+function drawSpan() {
+  const { min, max } = $('from');
+  const [a, b] = span();
+  const at = (y) => (max > min ? (y - min) / (max - min) : 0);
+  $('yearShown').textContent = spanText();
+  $('span').style.setProperty('--a', `calc((100% - 2 * var(--knob)) * ${at(a)})`);
+  $('span').style.setProperty('--b', `calc((100% - 2 * var(--knob)) * ${1 - at(b)})`);
+}
+
+// Moving one handle past the other takes the other along
+function moveYear(e) {
+  const [a, b] = span();
+  if (a > b) $(e.target.id === 'from' ? 'to' : 'from').value = e.target.value;
+  render();
+}
+
+// A click on the track brings the nearest handle there
+function jumpYear(e) {
+  if (e.target !== $('span')) return;
+  const box = $('span').getBoundingClientRect();
+  const knob = parseFloat(getComputedStyle($('span')).getPropertyValue('--knob'));
+  const { min, max } = $('from');
+  const share = Math.min(1, Math.max(0, (e.clientX - box.left - knob) / (box.width - 2 * knob)));
+  const year = Math.round(Number(min) + share * (max - min));
+  const [a, b] = span();
+  const handle = $(Math.abs(year - a) < Math.abs(year - b) || year < a ? 'from' : 'to');
+  handle.value = year;
+  handle.focus({ focusVisible: false });
+  render();
+}
+
+function render() {
+  drawSpan();
+  const films = currentFilms();
+  const seen = films.filter((f) => members.some((m) => has(m, f.id))).length;
+  setLetters($('heading'), $('oscars').checked ? `${spanText()} Best Picture` : `Top movies of ${spanText()}`);
+  $('tagline').replaceChildren(...(members.length && films.length
+    ? [members.length > 1 ? 'Between us ' : 'Seen ', h('b', {}, String(seen)), ' down ', h('b', {}, String(films.length - seen)), ' to go']
+    : [`Ranked by ${domestic() ? 'US and Canada' : 'worldwide'} box office`]));
+  renderPeople();
+  renderFilms();
+}
+
+// ---- Letterboxd export ----
+function parseCsv(text) {
+  const rows = [];
+  let row = [], field = '', quoted = false;
+  text = text.replace(/^\ufeff/, '');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c !== '"') field += c;
+      else if (text[i + 1] === '"') { field += '"'; i++; }
+      else quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') { row.push(field); field = ''; }
+    else if (c === '\n') { row.push(field.replace(/\r$/, '')); rows.push(row); row = []; field = ''; }
+    else field += c;
+  }
+  if (field || row.length) { row.push(field.replace(/\r$/, '')); rows.push(row); }
+  const [head = [], ...rest] = rows;
+  const [name, year, rating] = ['Name', 'Year', 'Rating'].map((k) => head.indexOf(k));
+  if (name < 0 || year < 0) return [];
+  return rest.filter((r) => r[name]).map((r) => [r[name], Number(r[year]) || null, rating < 0 ? null : Number(r[rating]) || null]);
+}
+
+// Reads named files out of a zip using its central directory
+async function unzip(buffer, wanted) {
+  const view = new DataView(buffer);
+  let end = buffer.byteLength - 22;
+  while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--;
+  if (end < 0) throw new Error('That zip file could not be read. Download a fresh export and try again.');
+  const out = {};
+  let at = view.getUint32(end + 16, true);
+  for (let n = view.getUint16(end + 10, true); n > 0; n--) {
+    const method = view.getUint16(at + 10, true);
+    const size = view.getUint32(at + 20, true);
+    const nameLength = view.getUint16(at + 28, true);
+    const start = view.getUint32(at + 42, true);
+    const name = new TextDecoder().decode(new Uint8Array(buffer, at + 46, nameLength));
+    if (wanted.includes(name)) {
+      const data = start + 30 + view.getUint16(start + 26, true) + view.getUint16(start + 28, true);
+      const blob = new Blob([new Uint8Array(buffer, data, size)]);
+      out[name] = await new Response(method ? blob.stream().pipeThrough(new DecompressionStream('deflate-raw')) : blob).text();
+    }
+    at += 46 + nameLength + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
+  }
+  return out;
+}
+
+async function readExport(files) {
+  const films = [];
+  for (const file of files) {
+    if (/\.zip$/i.test(file.name)) {
+      const found = await unzip(await file.arrayBuffer(), ['watched.csv', 'ratings.csv']);
+      for (const text of Object.values(found)) films.push(...parseCsv(text));
+    } else films.push(...parseCsv(await file.text()));
+  }
+  if (!films.length) throw new Error('No films were found. Choose the zip that Letterboxd gave you, or its watched.csv and ratings.csv.');
+  return films;
+}
+
+// ---- Accounts dialog ----
+const dlg = $('dlg');
+function openManage() {
+  drawManage();
+  if (!dlg.open) dlg.showModal();
+}
+
+function drawManage(message = '', bad = false) {
+  const msg = h('p', { className: 'msg' + (bad ? ' bad' : ''), role: 'status' }, message);
+  const say = (text, isBad) => { msg.textContent = text; msg.className = 'msg' + (isBad ? ' bad' : ''); };
+  const run = async (button, busy, work) => {
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = busy;
+    try {
+      await work();
+    } catch (e) {
+      if (e.status === 401 && signedIn) { signedIn = false; drawManage('You were signed out. Sign in again.', true); }
+      else say(e.message, true);
+    } finally {
+      button.disabled = false;
+      button.textContent = label;
+    }
+  };
+  const close = h('button', { className: 'quiet close', type: 'button', onclick: () => dlg.close() }, 'Close');
+
+  if (!signedIn) {
+    const pw = h('input', { type: 'password', autocomplete: 'current-password', required: true });
+    const go = h('button', { className: 'solid', type: 'submit' }, 'Sign in');
+    dlg.replaceChildren(h('h2', { id: 'dlgTitle' }, 'Family only past this point'),
+      h('form', { onsubmit: (e) => {
+        e.preventDefault();
+        run(go, 'Signing in…', async () => {
+          await api('login', 'POST', { password: pw.value });
+          signedIn = true;
+          drawManage();
+        });
+      } }, h('label', {}, QUESTION, pw), go), msg, close);
+    return;
+  }
+
+  const user = h('input', { required: true, autocapitalize: 'none', autocomplete: 'off', spellcheck: false });
+  const name = h('input', { maxLength: 30, autocomplete: 'off' });
+  const add = h('button', { className: 'solid', type: 'submit' }, 'Add account');
+  const form = h('form', { onsubmit: (e) => {
+    e.preventDefault();
+    run(add, 'Checking Letterboxd…', async () => {
+      const username = user.value.trim().replace(/^.*letterboxd\.com\//i, '').replace(/\/.*$/, '');
+      const { warning } = await api('movies/members', 'POST', { username, name: name.value });
+      await loadMembers();
+      drawManage(warning ? `Added, but ${warning} Import an export to fill in their movies.` : 'Added. Import their export to fill in older movies.', !!warning);
+    });
+  } },
+  h('label', {}, 'Letterboxd username', user),
+  h('label', {}, 'Name to show (optional)', name), add);
+
+  const accounts = members.map((m) => {
+    const file = h('input', { type: 'file', accept: '.zip,.csv', multiple: true, hidden: true });
+    const pick = h('button', { className: 'quiet', type: 'button', onclick: () => file.click() }, 'Import export');
+    file.addEventListener('change', () => run(pick, 'Importing…', async () => {
+      const films = await readExport([...file.files]).finally(() => { file.value = ''; });
+      await api(`movies/members/${m.username}/import`, 'POST', { films });
+      await loadMembers();
+      const now = members.find((x) => x.username === m.username);
+      drawManage(`Imported. ${m.name} has seen ${Object.keys(now.films).length} of the movies listed here, across all years.`);
+    }));
+    const remove = h('button', { className: 'quiet', type: 'button', onclick: () => {
+      if (!confirm(`Remove ${m.name} and their ratings from this page?`)) return;
+      run(remove, 'Removing…', async () => {
+        await api(`movies/members/${m.username}`, 'DELETE');
+        await loadMembers();
+        drawManage(`${m.name} was removed.`);
+      });
+    } }, 'Remove');
+    return h('div', { className: 'account' }, h('div', {}, m.name, h('small', {}, m.username)), file, pick, remove);
+  });
+
+  dlg.replaceChildren(h('h2', { id: 'dlgTitle' }, 'Letterboxd accounts'),
+    h('p', {}, 'New diary entries show up here on their own. Letterboxd only shares the latest few, so import an export to get everything older.'),
+    ...accounts,
+    h('h3', {}, 'Add someone'), form,
+    h('h3', {}, 'Getting an export'),
+    h('p', {}, 'On letterboxd.com, open Settings, then Data, and choose Export your data. Import the zip here as it is.'),
+    msg, close);
+}
+
+new ResizeObserver(drawBulbs).observe($('frame'));
+$('manage').addEventListener('click', openManage);
+$('q').addEventListener('input', renderFilms);
+$('from').addEventListener('input', moveYear);
+$('to').addEventListener('input', moveYear);
+$('sort').addEventListener('change', renderFilms);
+$('span').addEventListener('click', jumpYear);
+$('oscars').addEventListener('change', render);
+for (const radio of document.querySelectorAll('input[name="gross"]')) radio.addEventListener('change', render);
+
+(async () => {
+  try {
+    list = await (await fetch('films.json')).json();
+  } catch {
+    $('people').replaceChildren(h('div', { className: 'empty', role: 'alert' }, h('p', { style: 'margin:0' }, 'The movie list could not be loaded. Refresh to try again.')));
+    return;
+  }
+  const updated = new Date(list.updated + 'T12:00').toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' });
+  $('source').replaceChildren('Box office totals, nominees and Rotten Tomatoes critics’ scores from ', h('a', { href: list.source }, 'Wikipedia'),
+    ' (', h('a', { href: 'https://creativecommons.org/licenses/by-sa/4.0/' }, 'CC BY-SA'), `), as of ${updated}. Domestic means the US and Canada. Some totals include re-releases, and scores may have changed since.`);
+  const years = Object.keys(list.years).map(Number);
+  for (const handle of [$('from'), $('to')]) {
+    handle.min = Math.min(...years);
+    handle.max = Math.max(...years);
+    handle.value = handle.max;
+  }
+  setLetters($('heading'), `Top movies of ${spanText()}`);
+  drawSpan();
+  renderFilms();
+  loadMembers();
+})();
+</script>
+</body>
+</html>
