@@ -48,11 +48,12 @@
   .board p b { font-weight:400; color:var(--red); }
 
   /* One quiet line per person */
-  .people { display:flex; flex-wrap:wrap; gap:4px 28px; margin:14px 0 10px; padding:0 4px; font-size:.88rem; color:var(--velvet-muted); }
-  .ticket { display:flex; align-items:baseline; gap:8px; min-width:0; max-width:100%; }
+  .people { display:flex; flex-wrap:wrap; gap:4px 28px; margin:10px 0 0; padding:0 10px; font-size:.88rem; }
+  .ticket { display:flex; align-items:center; gap:10px; flex:1 1 240px; min-width:0; }
   .ticket a { flex:none; font-weight:600; color:var(--velvet-ink); text-decoration:none; }
   .ticket a:hover { text-decoration:underline; }
-  .ticket span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .bar { flex:1; min-width:40px; height:6px; border-radius:3px; background:#8d4a52; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--corn); }
   .empty { background:var(--velvet-deep); border-radius:6px; padding:18px 20px; margin:22px 0; }
   .empty p { margin:0 0 12px; max-width:38em; }
 
@@ -132,7 +133,8 @@
   .close { margin-top:18px; }
   @media (max-width:980px) { .tools { flex-wrap:wrap; } }
   @media (max-width:600px) {
-    .ticket { flex:1 1 100%; justify-content:space-between; }
+    .ticket { flex:1 1 100%; }
+    .ticket a { width:7.6em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .wrap { padding:12px 12px 40px; }
     .frame { padding:20px; }
     .bulbs i { width:9px; height:9px; margin:-4.5px 0 0 -4.5px; }
@@ -173,7 +175,6 @@
     </div>
   </header>
   <main>
-    <div id="people"></div>
     <section class="tools" aria-label="Choose movies">
       <div class="years">
         <output id="yearShown" for="from to"></output>
@@ -189,6 +190,7 @@
       <label class="check"><input id="oscars" type="checkbox"><span>Best Picture<span class="long"> nominees</span></span></label>
       <span class="hidden" id="shown" aria-live="polite"></span>
     </section>
+    <div id="people"></div>
     <ol class="films" id="films" aria-label="Movies"></ol>
     <p class="none" id="none" hidden></p>
     <div class="bottom">
@@ -297,9 +299,11 @@ function renderPeople() {
     const status = m.error
       ? `${m.error} ${m.syncedAt ? 'Showing ratings from ' + when(m.syncedAt) + '.' : 'Import an export to fill this in.'}`
       : !m.importedAt ? 'Recent diary only. Import an export for full history.' : 'Updated ' + when(m.syncedAt || m.importedAt);
-    return h('div', { className: 'ticket', title: status },
+    const summary = `${seen.length} of ${films.length} seen` + (avg == null ? '' : `, ${avg.toFixed(1)} average`);
+    return h('div', { className: 'ticket', title: `${summary}. ${status}` },
       h('a', { href: `https://letterboxd.com/${m.username}/` }, m.name),
-      h('span', { className: 'count' }, `${seen.length} of ${films.length} seen` + (avg == null ? '' : `, ${avg.toFixed(1)} average`) + (m.error ? ' (not up to date)' : '')));
+      h('div', { className: 'bar', role: 'img', 'aria-label': summary }, h('i', { style: `width:${films.length ? (seen.length / films.length) * 100 : 0}%` })),
+      m.error ? h('span', {}, 'Not up to date') : null);
   })));
 }
 
