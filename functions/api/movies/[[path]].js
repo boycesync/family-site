@@ -9,6 +9,11 @@ import list from '../../../public/topmovies/films.json';
 const REFRESH_MS = 30 * 60 * 1000;
 const FEED_TIMEOUT_MS = 6000;
 const MAX_IMPORT = 20000;
+// Accounts on the page from the start. Only used when the table is first created, so removing one later sticks.
+const STARTERS = [
+  ['cinemasyrup', 'Movie Syrup'],
+  ['fredfilmstone', 'FredFilmstone'],
+];
 let tableReady = false; // created on first use, so existing databases keep working
 
 // ---- Matching ----
@@ -121,8 +126,9 @@ async function handle(request, env, [a, rawName, action]) {
   const method = request.method;
 
   if (!tableReady) {
-    await db
-      .prepare(
+    const existing = await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='movie_members'").first();
+    const setup = [
+      db.prepare(
         `CREATE TABLE IF NOT EXISTS movie_members (
           username TEXT PRIMARY KEY COLLATE NOCASE,
           name TEXT NOT NULL,
@@ -134,8 +140,14 @@ async function handle(request, env, [a, rawName, action]) {
           error TEXT NOT NULL DEFAULT '',
           created_at TEXT DEFAULT CURRENT_TIMESTAMP
         )`
-      )
-      .run();
+      ),
+    ];
+    if (!existing) {
+      for (const starter of STARTERS) {
+        setup.push(db.prepare('INSERT INTO movie_members (username, name) VALUES (?,?) ON CONFLICT(username) DO NOTHING').bind(...starter));
+      }
+    }
+    await db.batch(setup);
     tableReady = true;
   }
 
