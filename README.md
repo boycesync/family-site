@@ -6,8 +6,8 @@ A shared sign-up sheet. Anyone with the family password can add groups and tasks
 public/index.html                         landing page (boycesync.com)
 public/napolitanchristmas2026/index.html  the sign-up sheet (boycesync.com/napolitanchristmas2026)
 public/rollingroakians/index.html         bowling league scores (boycesync.com/rollingroakians)
-public/topmovies/index.html               box office by year and our Letterboxd ratings (boycesync.com/topmovies)
-public/topmovies/films.json               the movie lists
+public/movies/index.html               box office by year and our Letterboxd ratings (boycesync.com/movies)
+public/movies/films.json               the movie lists
 functions/api/movies/[[path]].js  the top movies API
 functions/api/[[path]].js  the API (login, tasks, groups, signups, attendees)
 schema.sql                 database tables

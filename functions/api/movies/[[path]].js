@@ -4,7 +4,7 @@
 // import of their Letterboxd export, which holds their full history.
 
 import { json, validToken, getCookie, clean } from '../[[path]].js';
-import list from '../../../public/topmovies/films.json';
+import list from '../../../public/movies/films.json';
 import fredExport from '../../../data/letterboxd/fredfilmstone.json';
 
 const REFRESH_MS = 30 * 60 * 1000;
