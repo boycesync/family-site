@@ -68,13 +68,20 @@
   button:disabled { opacity:.55; cursor:default; }
 
   /* The list */
-  .panel { background:var(--paper); color:var(--ink); border-radius:6px; }
-  .tools { display:flex; flex-wrap:wrap; gap:10px; padding:14px 18px; align-items:end; }
-  .tools label { display:grid; gap:3px; font-size:.8rem; color:var(--muted); flex:1 1 170px; min-width:0; }
-  .tools input, .tools select, dialog input { width:100%; height:44px; min-width:0; padding:9px 11px; border:1px solid #b9ab93; border-radius:6px; background:#fff; color:var(--ink); font-size:1rem; }
-  .tools .check { display:flex; flex:1 1 100%; gap:9px; align-items:center; font-size:.95rem; color:var(--ink); }
-  .tools .check input { width:20px; height:20px; margin:0; accent-color:var(--red); }
-  .shown { margin:0; padding:0 18px 10px; font-size:.9rem; color:var(--muted); }
+  /* The filter bar */
+  .tools { display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:6px; background:var(--velvet-deep); }
+  .tools input:not([type=checkbox],[type=range]), .tools select { height:34px; min-width:0; padding:4px 8px; border:1px solid #8d4a52; border-radius:5px; background:#34080f; color:var(--velvet-ink); font-size:.88rem; }
+  .tools ::placeholder { color:var(--velvet-muted); opacity:1; }
+  .tools select { max-width:150px; }
+  .tools #q { flex:1 1 110px; }
+  .years { display:flex; align-items:center; gap:10px; flex:2 1 250px; min-width:0; }
+  .years output { font:400 1.75rem/1 var(--display); letter-spacing:.04em; color:var(--corn); font-variant-numeric:tabular-nums; }
+  .years input { flex:1; min-width:0; height:34px; margin:0; accent-color:var(--corn); cursor:pointer; }
+  .check { display:flex; align-items:center; gap:6px; font-size:.88rem; white-space:nowrap; cursor:pointer; }
+  .check input { width:17px; height:17px; margin:0; accent-color:var(--corn); }
+  .hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  dialog input { width:100%; height:44px; min-width:0; padding:9px 11px; border:1px solid #b9ab93; border-radius:6px; background:#fff; color:var(--ink); font-size:1rem; }
+
   /* Every movie is its own strip of letterboard */
   .films { list-style:none; margin:14px 0 0; padding:0; display:grid; gap:10px; }
   .strip { display:grid; grid-template-columns:62px minmax(0,1fr) auto; align-items:center; column-gap:14px; padding:12px 18px 12px 8px; border:5px solid var(--letter); border-radius:5px;
@@ -120,8 +127,12 @@
     .stats { grid-column:1 / -1; margin:9px 0 0 6px; padding-top:7px; border-top:2px solid var(--rail); }
     .stats div { flex:1 1 0; width:auto; min-width:0; }
     .stats div:first-child { border-left:0; }
-    .tools label.search { flex-basis:100%; }
-    .tools label { flex-basis:130px; }
+    .tools { flex-wrap:wrap; }
+    .years { flex:1 1 170px; }
+    .tools #q { order:2; flex-basis:100%; }
+    .check .long { display:none; }
+    .tools select { order:2; flex:1 1 0; max-width:none; }
+    .tools input:not([type=checkbox],[type=range]), .tools select { font-size:16px; padding:4px 5px; }
   }
   @media (prefers-reduced-motion:reduce) { .bulbs i { animation:none; } }
 </style>
@@ -141,15 +152,13 @@
   </header>
   <main>
     <div id="people"></div>
-    <section class="panel" aria-label="Choose movies">
-      <div class="tools">
-        <label>Year<select id="year"></select></label>
-        <label class="search">Find a movie<input id="q" type="search" autocomplete="off"></label>
-        <label>Show<select id="show"></select></label>
-        <label>Sort by<select id="sort"></select></label>
-        <label class="check"><input id="oscars" type="checkbox">Best Picture nominees only</label>
-      </div>
-      <p class="shown" id="shown" aria-live="polite"></p>
+    <section class="tools" aria-label="Choose movies">
+      <div class="years"><output id="yearShown" for="year"></output><input id="year" type="range" aria-label="Year"></div>
+      <input id="q" type="search" autocomplete="off" placeholder="Find a movie" aria-label="Find a movie">
+      <select id="show" aria-label="Show"></select>
+      <select id="sort" aria-label="Sort by"></select>
+      <label class="check"><input id="oscars" type="checkbox"><span>Best Picture<span class="long"> nominees</span></span></label>
+      <span class="hidden" id="shown" aria-live="polite"></span>
     </section>
     <ol class="films" id="films" aria-label="Movies"></ol>
     <p class="none" id="none" hidden></p>
@@ -264,7 +273,7 @@ function renderOptions() {
   const show = [['all', 'All movies']];
   const sort = [['rank', 'Box office']];
   if (members.length) {
-    if (members.length > 1) show.push(['none', 'None of us have seen'], ['every', 'All of us have seen']);
+    if (members.length > 1) show.push(['none', 'None of us have seen'], ['every', 'We’ve all seen']);
     for (const m of members) show.push(['un:' + m.username, `${m.name} hasn’t seen`], ['by:' + m.username, `${m.name} has seen`]);
     sort.push(['avg', members.length > 1 ? 'Our average rating' : 'Rating']);
     if (members.length > 1) sort.push(['split', 'Biggest disagreement']);
@@ -345,6 +354,7 @@ function renderFilms() {
 }
 
 function render() {
+  $('yearShown').textContent = $('year').value;
   const films = currentFilms();
   const seen = films.filter((f) => members.some((m) => has(m, f.id))).length;
   setLetters($('heading'), $('oscars').checked ? `${$('year').value} Best Picture` : `Top movies of ${$('year').value}`);
@@ -506,7 +516,7 @@ $('manage').addEventListener('click', openManage);
 $('q').addEventListener('input', renderFilms);
 $('show').addEventListener('change', renderFilms);
 $('sort').addEventListener('change', renderFilms);
-$('year').addEventListener('change', render);
+$('year').addEventListener('input', render);
 $('oscars').addEventListener('change', render);
 
 (async () => {
@@ -519,7 +529,11 @@ $('oscars').addEventListener('change', render);
   const updated = new Date(list.updated + 'T12:00').toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' });
   $('source').replaceChildren('Worldwide totals and nominees from ', h('a', { href: list.source }, 'Wikipedia'),
     ' (', h('a', { href: 'https://creativecommons.org/licenses/by-sa/4.0/' }, 'CC BY-SA'), `), as of ${updated}. Some totals include re-releases.`);
-  setOptions($('year'), Object.keys(list.years).sort((x, y) => y - x).map((y) => [y, y]));
+  const years = Object.keys(list.years).map(Number);
+  $('year').min = Math.min(...years);
+  $('year').max = Math.max(...years);
+  $('year').value = $('year').max;
+  $('yearShown').textContent = $('year').value;
   setLetters($('heading'), `Top movies of ${$('year').value}`);
   renderOptions();
   renderFilms();
