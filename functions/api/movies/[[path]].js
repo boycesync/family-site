@@ -1,6 +1,6 @@
 // Cloudflare Pages Function: handles everything under /api/movies/*
 // Reading is public. Adding, importing and removing accounts needs the family password (same login as the sign-up sheet).
-// Ratings come from each member's public Letterboxd RSS feed (latest 50 diary entries) plus an optional
+// Ratings come from each member's public Letterboxd RSS feed (only the latest few diary entries, 10 when checked in December 2026) plus an optional
 // import of their Letterboxd export, which holds their full history.
 
 import { json, validToken, getCookie, clean } from '../[[path]].js';

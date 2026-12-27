@@ -425,7 +425,7 @@ function drawManage(message = '', bad = false) {
   });
 
   dlg.replaceChildren(h('h2', { id: 'dlgTitle' }, 'Letterboxd accounts'),
-    h('p', {}, 'New diary entries show up here on their own. Letterboxd only shares the latest 50, so import an export once to get everything older.'),
+    h('p', {}, 'New diary entries show up here on their own. Letterboxd only shares the latest few, so import an export to get everything older.'),
     ...accounts,
     h('h3', {}, 'Add someone'), form,
     h('h3', {}, 'Getting an export'),

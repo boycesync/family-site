@@ -37,7 +37,7 @@ schema.sql                 database tables
 
 - Uses the same database and family password as the sign-up sheet. Its table is created the first time the page loads.
 - Anyone can view the page. Adding, importing or removing accounts (the **Manage accounts** button) needs the family password.
-- Ratings refresh from each person's public Letterboxd feed at most every 30 minutes, when someone opens the page. The feed only holds the latest 50 diary entries, so import each person's Letterboxd export once for full history.
+- Ratings refresh from each person's public Letterboxd feed at most every 30 minutes, when someone opens the page. The feed only holds the latest few diary entries (10 when checked in December 2026), so import each person's Letterboxd export once for full history.
 - `films.json` is a snapshot of the Letterboxd Top 500, in rank order as `[title, year]`. To update it, replace the films and the `updated` date.
 
 ## Notes
