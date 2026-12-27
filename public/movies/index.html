@@ -47,16 +47,12 @@
   .board p { font-size:clamp(1.35rem,4.6vw,2.3rem); line-height:1.15; padding:10px 0 12px; letter-spacing:.05em; }
   .board p b { font-weight:400; color:var(--red); }
 
-  /* One ticket per person */
-  .people { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin:22px 0; }
-  .ticket { background:var(--velvet-deep); border-radius:6px; padding:14px 18px 16px; }
-  .ticket h2 { margin:0; font:400 1.8rem/1.1 var(--display); letter-spacing:.03em; overflow-wrap:anywhere; }
-  .ticket h2 a { text-decoration:none; }
-  .ticket h2 a:hover { text-decoration:underline; }
-  .ticket .count { margin:4px 0 8px; font-variant-numeric:tabular-nums; }
-  .bar { height:8px; border-radius:4px; background:rgba(248,228,214,.16); overflow:hidden; }
-  .bar i { display:block; height:100%; background:var(--corn); }
-  .ticket .status { margin:8px 0 0; font-size:.85rem; color:var(--velvet-muted); }
+  /* One quiet line per person */
+  .people { display:flex; flex-wrap:wrap; gap:4px 28px; margin:14px 0 10px; padding:0 4px; font-size:.88rem; color:var(--velvet-muted); }
+  .ticket { display:flex; align-items:baseline; gap:8px; min-width:0; max-width:100%; }
+  .ticket a { flex:none; font-weight:600; color:var(--velvet-ink); text-decoration:none; }
+  .ticket a:hover { text-decoration:underline; }
+  .ticket span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .empty { background:var(--velvet-deep); border-radius:6px; padding:18px 20px; margin:22px 0; }
   .empty p { margin:0 0 12px; max-width:38em; }
 
@@ -92,6 +88,9 @@
   .span input:focus-visible::-moz-range-thumb { background:#fff; }
   .check { display:flex; align-items:center; gap:6px; font-size:.88rem; white-space:nowrap; cursor:pointer; }
   .check input { width:17px; height:17px; margin:0; accent-color:var(--corn); }
+  .pick { display:flex; gap:10px; min-width:0; margin:0; padding:0; border:0; font-size:.88rem; white-space:nowrap; }
+  .pick label { display:flex; align-items:center; gap:5px; cursor:pointer; }
+  .pick input { width:16px; height:16px; margin:0; accent-color:var(--corn); }
   .hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   dialog input { width:100%; height:44px; min-width:0; padding:9px 11px; border:1px solid #b9ab93; border-radius:6px; background:#fff; color:var(--ink); font-size:1rem; }
 
@@ -131,7 +130,9 @@
   .msg { margin:12px 0 0; font-weight:500; }
   .msg.bad { color:var(--red); }
   .close { margin-top:18px; }
+  @media (max-width:980px) { .tools { flex-wrap:wrap; } }
   @media (max-width:600px) {
+    .ticket { flex:1 1 100%; justify-content:space-between; }
     .wrap { padding:12px 12px 40px; }
     .frame { padding:20px; }
     .bulbs i { width:9px; height:9px; margin:-4.5px 0 0 -4.5px; }
@@ -147,8 +148,9 @@
     .years { flex:1 1 100%; }
     .span { --knob:24px; }
     .check .long { display:none; }
-    .tools #q { flex:1 1 100%; font-size:16px; }
-    .tools select { flex:1 1 auto; font-size:16px; }
+    .tools #q { flex:1 1 90px; font-size:16px; }
+    .tools select { flex:0 1 auto; font-size:16px; }
+    .pick { flex:1 1 auto; }
   }
   @media (max-width:370px) {
     .stats { display:grid; grid-template-columns:1fr 1fr; row-gap:8px; }
@@ -179,6 +181,11 @@
       </div>
       <input id="q" type="search" autocomplete="off" placeholder="Find a movie" aria-label="Find a movie">
       <select id="sort" aria-label="Sort by"><option value="gross">By box office</option><option value="tomato">By Rotten Tomatoes</option></select>
+      <fieldset class="pick" hidden style="display:none">
+        <legend class="hidden">Box office</legend>
+        <label><input type="radio" name="gross" value="global" checked> Global</label>
+        <label><input type="radio" name="gross" value="domestic"> Domestic</label>
+      </fieldset>
       <label class="check"><input id="oscars" type="checkbox"><span>Best Picture<span class="long"> nominees</span></span></label>
       <span class="hidden" id="shown" aria-live="polite"></span>
     </section>
@@ -225,13 +232,16 @@ function money(n) {
 const span = () => [Number($('from').value), Number($('to').value)];
 const spanText = () => { const [a, b] = span(); return a === b ? String(a) : `${a}–${b}`; };
 
-// Every listed movie from the chosen years, biggest first. Each year's own top 50 is listed, so the top 50 of any span is complete.
+const domestic = () => document.querySelector('input[name="gross"]:checked').value === 'domestic';
+
+// Every listed movie from the chosen years, biggest first, by worldwide or by US and Canada box office.
+// Each year's own top 50 is listed for both, so the top 50 of any span is complete.
 function allFilms() {
   const [a, b] = span();
   const films = [];
   for (let y = a; y <= b; y++) {
-    for (const [title, gross, rank, oscar, tomato, page] of list.years[y] || []) {
-      films.push({ id: `${y}|${title}`, year: y, title, gross, listed: !!rank, oscar, tomato, page });
+    for (const [title, world, rank, oscar, tomato, page, home] of list.years[y] || []) {
+      films.push({ id: `${y}|${title}`, year: y, title, gross: domestic() ? home : world, listed: domestic() ? !!home : !!rank, oscar, tomato, page });
     }
   }
   films.sort((x, y) => y.gross - x.gross);
@@ -287,11 +297,9 @@ function renderPeople() {
     const status = m.error
       ? `${m.error} ${m.syncedAt ? 'Showing ratings from ' + when(m.syncedAt) + '.' : 'Import an export to fill this in.'}`
       : !m.importedAt ? 'Recent diary only. Import an export for full history.' : 'Updated ' + when(m.syncedAt || m.importedAt);
-    return h('section', { className: 'ticket' },
-      h('h2', {}, h('a', { href: `https://letterboxd.com/${m.username}/` }, m.name)),
-      h('p', { className: 'count' }, `${seen.length} of ${films.length} seen` + (avg == null ? '' : `, ${avg.toFixed(1)} average`)),
-      h('div', { className: 'bar' }, h('i', { style: `width:${films.length ? (seen.length / films.length) * 100 : 0}%` })),
-      h('p', { className: 'status' }, status));
+    return h('div', { className: 'ticket', title: status },
+      h('a', { href: `https://letterboxd.com/${m.username}/` }, m.name),
+      h('span', { className: 'count' }, `${seen.length} of ${films.length} seen` + (avg == null ? '' : `, ${avg.toFixed(1)} average`) + (m.error ? ' (not up to date)' : '')));
   })));
 }
 
@@ -353,7 +361,7 @@ function renderFilms() {
       a !== b ? h('span', { className: 'made' }, String(year)) : null,
       oscar ? h('span', { className: 'oscar' + (oscar === 2 ? ' won' : '') }, oscar === 2 ? 'Best Picture winner' : 'Best Picture nominee') : null),
     h('dl', { className: 'stats' },
-      stat('Box office', [money(gross)], !gross),
+      stat(domestic() ? 'US & Canada' : 'Box office', [money(gross)], !gross),
       tomatoStat(title, tomato, page),
       ...members.map((m) => memberStat(m, id))))));
   $('none').hidden = !!rows.length;
@@ -401,7 +409,7 @@ function render() {
   setLetters($('heading'), $('oscars').checked ? `${spanText()} Best Picture` : `Top movies of ${spanText()}`);
   $('tagline').replaceChildren(...(members.length && films.length
     ? [members.length > 1 ? 'Between us ' : 'Seen ', h('b', {}, String(seen)), ' down ', h('b', {}, String(films.length - seen)), ' to go']
-    : ['Ranked by worldwide box office']));
+    : [`Ranked by ${domestic() ? 'US and Canada' : 'worldwide'} box office`]));
   renderPeople();
   renderFilms();
 }
@@ -559,6 +567,7 @@ $('to').addEventListener('input', moveYear);
 $('sort').addEventListener('change', renderFilms);
 $('span').addEventListener('click', jumpYear);
 $('oscars').addEventListener('change', render);
+for (const radio of document.querySelectorAll('input[name="gross"]')) radio.addEventListener('change', render);
 
 (async () => {
   try {
@@ -568,8 +577,8 @@ $('oscars').addEventListener('change', render);
     return;
   }
   const updated = new Date(list.updated + 'T12:00').toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' });
-  $('source').replaceChildren('Worldwide totals, nominees and Rotten Tomatoes critics’ scores from ', h('a', { href: list.source }, 'Wikipedia'),
-    ' (', h('a', { href: 'https://creativecommons.org/licenses/by-sa/4.0/' }, 'CC BY-SA'), `), as of ${updated}. Some totals include re-releases, and scores may have changed since.`);
+  $('source').replaceChildren('Box office totals, nominees and Rotten Tomatoes critics’ scores from ', h('a', { href: list.source }, 'Wikipedia'),
+    ' (', h('a', { href: 'https://creativecommons.org/licenses/by-sa/4.0/' }, 'CC BY-SA'), `), as of ${updated}. Domestic means the US and Canada. Some totals include re-releases, and scores may have changed since.`);
   const years = Object.keys(list.years).map(Number);
   for (const handle of [$('from'), $('to')]) {
     handle.min = Math.min(...years);
