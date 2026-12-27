@@ -37,8 +37,9 @@ schema.sql                 database tables
 
 - Uses the same database and family password as the sign-up sheet. Its table is created the first time the page loads.
 - Anyone can view the page. Adding, importing or removing accounts (the **Manage accounts** button) needs the family password.
-- Ratings refresh from each person's public Letterboxd feed at most every 30 minutes, when someone opens the page. The feed only holds the latest few diary entries (10 when checked in December 2026), so import each person's Letterboxd export once for full history.
+- Ratings refresh from each person's public Letterboxd feed when someone opens the page, at most every 30 minutes. The GitHub Actions workflow `.github/workflows/letterboxd.yml` also requests the page's data every 3 hours, so new diary entries are picked up when nobody visits. The feed only holds the latest few diary entries (10 when checked in December 2026), so import each person's Letterboxd export once for full history.
 - `films.json` holds each year's 50 highest-grossing movies worldwide plus every Best Picture nominee, as `[title, worldwide gross, rank or null, 0 | 1 nominee | 2 winner]`. It is a snapshot from Wikipedia and does not update by itself.
+- `data/letterboxd/` holds films and ratings from Letterboxd exports that are built into the site.
 
 ## Notes
 

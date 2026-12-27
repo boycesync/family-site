@@ -5,6 +5,7 @@
 
 import { json, validToken, getCookie, clean } from '../[[path]].js';
 import list from '../../../public/topmovies/films.json';
+import fredExport from '../../../data/letterboxd/fredfilmstone.json';
 
 const REFRESH_MS = 30 * 60 * 1000;
 const FEED_TIMEOUT_MS = 6000;
@@ -14,37 +15,44 @@ const STARTERS = [
   ['cinemasyrup', 'Movie Syrup'],
   ['fredfilmstone', 'FredFilmstone'],
 ];
+// Letterboxd exports kept in the repository. A newer one, here or imported on the page, replaces an older one.
+const EXPORTS = { fredfilmstone: fredExport };
 let tableReady = false; // created on first use, so existing databases keep working
 
 // ---- Matching ----
 const norm = (s) =>
   s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^\p{L}\p{N}]+/gu, '');
 
+// Letterboxd titles that differ from the list's
+const ALIASES = { thefantastic4firststeps: 'thefantasticfourfirststeps', se7en: 'seven' };
+
+// A title without its subtitle or its series name: "F1: The Movie" and "Star Wars: The Mandalorian and Grogu"
+// also go by "F1" and "The Mandalorian and Grogu".
+function shortNames(title) {
+  const names = [title.split(' (')[0]];
+  const colon = title.indexOf(':');
+  if (colon > 0) names.push(title.slice(0, colon), title.slice(colon + 1));
+  return names.map(norm).filter((n) => n && n !== norm(title));
+}
+
 // Every listed movie, looked up by title. A movie's id is "year|title".
 const byTitle = new Map();
 const byYear = new Map();
 for (const [y, films] of Object.entries(list.years)) {
   const year = Number(y);
-  const entries = films.map(([title]) => ({
-    id: `${y}|${title}`,
-    year,
-    key: norm(title),
-    stem: norm(title.split(':')[0]),
-    short: !title.includes(':'),
-  }));
+  const entries = films.map(([title]) => ({ id: `${y}|${title}`, year, key: norm(title), short: shortNames(title) }));
   byYear.set(year, entries);
   for (const e of entries) byTitle.set(e.key, [...(byTitle.get(e.key) || []), e]);
 }
 
 function findId(title, year) {
+  const key = ALIASES[norm(title)] || norm(title);
   // Years can differ by one between sources (festival premiere vs. release)
   const gap = (e) => Math.abs(e.year - year);
-  const exact = (byTitle.get(norm(title)) || []).filter((e) => gap(e) <= 1).sort((x, y) => gap(x) - gap(y))[0];
+  const exact = (byTitle.get(key) || []).filter((e) => gap(e) <= 1).sort((x, y) => gap(x) - gap(y))[0];
   if (exact) return exact.id;
-  // Same year, and one source leaves off the subtitle ("F1" and "F1: The Movie")
-  const stem = norm(title.split(':')[0]);
-  const short = !title.includes(':');
-  const close = (byYear.get(year) || []).filter((e) => e.stem === stem && e.short !== short);
+  const short = shortNames(title);
+  const close = (byYear.get(year) || []).filter((e) => e.short.includes(key) || short.includes(e.key));
   return close.length === 1 ? close[0].id : null;
 }
 
@@ -160,6 +168,14 @@ async function handle(request, env, [a, rawName, action]) {
       for (const starter of STARTERS) {
         setup.push(db.prepare('INSERT INTO movie_members (username, name) VALUES (?,?) ON CONFLICT(username) DO NOTHING').bind(...starter));
       }
+    }
+    for (const [username, { exportedAt, films }] of Object.entries(EXPORTS)) {
+      const at = Date.parse(exportedAt);
+      setup.push(
+        db
+          .prepare('UPDATE movie_members SET imported=?, imported_at=? WHERE username=? AND COALESCE(imported_at, 0) < ?')
+          .bind(JSON.stringify(mergeFilms({}, films)), at, username, at)
+      );
     }
     await db.batch(setup);
     tableReady = true;
