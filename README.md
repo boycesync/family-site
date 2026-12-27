@@ -6,6 +6,9 @@ A shared sign-up sheet. Anyone with the family password can add groups and tasks
 public/index.html                         landing page (boycesync.com)
 public/napolitanchristmas2026/index.html  the sign-up sheet (boycesync.com/napolitanchristmas2026)
 public/rollingroakians/index.html         bowling league scores (boycesync.com/rollingroakians)
+public/topmovies/index.html               top movies and our Letterboxd ratings (boycesync.com/topmovies)
+public/topmovies/films.json               the ranked movie list
+functions/api/movies/[[path]].js  the top movies API
 functions/api/[[path]].js  the API (login, tasks, groups, signups, attendees)
 schema.sql                 database tables
 ```
@@ -29,6 +32,13 @@ schema.sql                 database tables
 - Event details (date, place, and the Arrival / Dinner / Games / Dessert times in the sidebar): the `schedule`, `date` and `place` entries in the same `EVENT` block.
 - Title and subtitle: the `EVENT` block at the top of the `<script>` in `public/napolitanchristmas2026/index.html`.
 - Change the password: edit `PARTY_PASSWORD` and redeploy. Everyone gets logged out.
+
+## Top movies
+
+- Uses the same database and family password as the sign-up sheet. Its table is created the first time the page loads.
+- Anyone can view the page. Adding, importing or removing accounts (the **Manage accounts** button) needs the family password.
+- Ratings refresh from each person's public Letterboxd feed at most every 30 minutes, when someone opens the page. The feed only holds the latest 50 diary entries, so import each person's Letterboxd export once for full history.
+- `films.json` is a snapshot of the Letterboxd Top 500, in rank order as `[title, year]`. To update it, replace the films and the `updated` date.
 
 ## Notes
 

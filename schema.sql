@@ -33,3 +33,16 @@ CREATE TABLE IF NOT EXISTS attendees (
 
 CREATE INDEX IF NOT EXISTS idx_tasks_group ON tasks(group_id);
 CREATE INDEX IF NOT EXISTS idx_signups_task ON signups(task_id);
+
+-- Top movies page: one row per Letterboxd account
+CREATE TABLE IF NOT EXISTS movie_members (
+  username TEXT PRIMARY KEY COLLATE NOCASE,
+  name TEXT NOT NULL,
+  feed TEXT NOT NULL DEFAULT '{}',     -- JSON of films gathered from the Letterboxd RSS feed
+  imported TEXT NOT NULL DEFAULT '{}', -- JSON of films from an uploaded Letterboxd export
+  synced_at INTEGER,
+  checked_at INTEGER NOT NULL DEFAULT 0,
+  imported_at INTEGER,
+  error TEXT NOT NULL DEFAULT '',
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);

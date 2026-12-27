@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Top Movies · BoyceSync</title>
+<meta name="description" content="The Letterboxd Top 500, with our ratings and what we still have to watch.">
+<meta name="theme-color" content="#5c1420">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Movie theater palette: velvet, marquee lightbox, black letters, popcorn yellow */
+  :root {
+    color-scheme:light;
+    --velvet:#5c1420; --velvet-deep:#430c16; --velvet-ink:#f8e4d6; --velvet-muted:#dcaea6;
+    --box:#fdf8e6; --letter:#17130f; --rail:#d9d0b4;
+    --paper:#fffdf6; --ink:#211a15; --muted:#6f6359; --line:#e8dfcb; --hover:#faf4e2;
+    --corn:#f6c437; --red:#b3202f;
+    --display:"League Gothic","Arial Narrow",Impact,sans-serif;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--velvet); color:var(--velvet-ink); font:400 1rem/1.5 Archivo,system-ui,sans-serif; }
+  .wrap { max-width:1000px; margin:0 auto; padding:18px 20px 60px; }
+  a { color:inherit; }
+  button, input, select { font:inherit; color:inherit; }
+  button { cursor:pointer; }
+  :focus-visible { outline:3px solid var(--corn); outline-offset:2px; }
+  [hidden] { display:none !important; }
+
+  .home { display:inline-block; padding:6px 0; font-size:.9rem; color:var(--velvet-muted); text-decoration:none; }
+  .home:hover { color:var(--velvet-ink); text-decoration:underline; }
+
+  /* The marquee */
+  .marquee { margin-top:8px; background:var(--box); color:var(--letter); border:10px solid var(--letter); border-radius:6px; padding:0 22px; text-align:center;
+    box-shadow:0 0 60px rgba(253,232,170,.28); }
+  .marquee h1, .marquee p { margin:0; font-family:var(--display); font-weight:400; text-transform:uppercase; }
+  .marquee h1 { font-size:clamp(3.4rem,13vw,7rem); line-height:1; padding:12px 0 8px; border-bottom:3px solid var(--rail); letter-spacing:.02em; }
+  .marquee p { font-size:clamp(1.35rem,4.6vw,2.2rem); line-height:1.15; padding:10px 0 12px; letter-spacing:.04em; }
+  .marquee p b { font-weight:400; color:var(--red); }
+
+  /* One ticket per person */
+  .people { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin:22px 0; }
+  .ticket { background:var(--velvet-deep); border-radius:6px; padding:14px 18px 16px; }
+  .ticket h2 { margin:0; font:400 1.8rem/1.1 var(--display); letter-spacing:.03em; overflow-wrap:anywhere; }
+  .ticket h2 a { text-decoration:none; }
+  .ticket h2 a:hover { text-decoration:underline; }
+  .ticket .count { margin:4px 0 8px; font-variant-numeric:tabular-nums; }
+  .bar { height:8px; border-radius:4px; background:rgba(248,228,214,.16); overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--corn); }
+  .ticket .status { margin:8px 0 0; font-size:.85rem; color:var(--velvet-muted); }
+  .empty { background:var(--velvet-deep); border-radius:6px; padding:18px 20px; margin:22px 0; }
+  .empty p { margin:0 0 12px; max-width:38em; }
+
+  .solid, .quiet { border-radius:6px; padding:9px 16px; font-weight:600; border:1px solid transparent; }
+  .solid { background:var(--corn); color:var(--letter); }
+  .solid:hover { background:#ffd65c; }
+  .quiet { background:none; border-color:currentColor; }
+  .quiet:hover { background:rgba(127,90,60,.16); }
+  button:disabled { opacity:.55; cursor:default; }
+
+  /* The list */
+  .panel { background:var(--paper); color:var(--ink); border-radius:6px; }
+  .tools { display:flex; flex-wrap:wrap; gap:10px; padding:14px 18px; align-items:end; }
+  .tools label { display:grid; gap:3px; font-size:.8rem; color:var(--muted); flex:1 1 170px; min-width:0; }
+  .tools input, .tools select, dialog input { width:100%; height:44px; min-width:0; padding:9px 11px; border:1px solid #b9ab93; border-radius:6px; background:#fff; color:var(--ink); font-size:1rem; }
+  .shown { margin:0; padding:0 18px 10px; font-size:.9rem; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; }
+  thead tr { color:var(--box); }
+  thead th { position:sticky; top:0; z-index:1; background:var(--letter); color:var(--box); font-weight:600; font-size:.85rem; padding:9px 8px; text-align:center; overflow-wrap:anywhere; }
+  thead th.film { text-align:left; }
+  td, tbody th { padding:9px 8px; border-top:1px solid var(--line); text-align:center; font-weight:400; }
+  tbody tr:hover { background:var(--hover); }
+  .rank { width:58px; font:400 1.4rem/1 var(--display); color:var(--muted); font-variant-numeric:tabular-nums; }
+  tbody th.film { text-align:left; font-weight:600; line-height:1.3; }
+  .film span { font-weight:400; color:var(--muted); white-space:nowrap; }
+  .who { width:100px; }
+  .chip { display:inline-block; min-width:56px; padding:3px 8px; border-radius:5px; font-weight:600; font-size:.92rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .chip.seen { background:#e9e0cb; }
+  .no { color:#8d8073; }
+  .none { padding:26px 18px 34px; margin:0; text-align:center; color:var(--muted); }
+  .source { margin:20px 0 0; font-size:.88rem; color:var(--velvet-muted); }
+  .bottom { display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; margin-top:20px; }
+  .bottom .source { margin:0; flex:1 1 300px; }
+
+  dialog { width:min(540px,calc(100vw - 28px)); max-height:calc(100dvh - 28px); overflow:auto; border:0; border-radius:8px; padding:22px; background:var(--paper); color:var(--ink); }
+  dialog::backdrop { background:rgba(20,4,8,.72); }
+  dialog h2 { margin:0 0 10px; font:400 2rem/1.1 var(--display); letter-spacing:.03em; }
+  dialog h3 { margin:22px 0 6px; font-size:1rem; }
+  dialog p { margin:0 0 12px; }
+  dialog form { display:grid; gap:10px; }
+  dialog form label { display:grid; gap:4px; font-size:.9rem; font-weight:500; }
+  .account { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 0; border-top:1px solid var(--line); }
+  .account div { flex:1 1 150px; min-width:0; overflow-wrap:anywhere; }
+  .account small { display:block; color:var(--muted); }
+  .account button { padding:6px 12px; font-size:.9rem; }
+  .msg { margin:12px 0 0; font-weight:500; }
+  .msg.bad { color:var(--red); }
+  .close { margin-top:18px; }
+  @media (max-width:600px) {
+    .wrap { padding:12px 12px 40px; }
+    .marquee { border-width:7px; padding:0 12px; }
+    .rank { width:40px; font-size:1.2rem; }
+    .who { width:64px; }
+    td, tbody th, thead th { padding-left:4px; padding-right:4px; }
+    .chip { min-width:46px; padding:3px 5px; font-size:.85rem; }
+    .tools label.search { flex-basis:100%; }
+    .tools label { flex-basis:130px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="home" href="/">&larr; BoyceSync</a>
+  <header class="marquee">
+    <h1>Top 500 movies</h1>
+    <p id="tagline">Now showing: all of them</p>
+  </header>
+  <main>
+    <div id="people"></div>
+    <section class="panel" aria-label="Movie list">
+      <div class="tools">
+        <label class="search">Find a movie<input id="q" type="search" autocomplete="off"></label>
+        <label>Show<select id="show"></select></label>
+        <label>Sort by<select id="sort"></select></label>
+      </div>
+      <p class="shown" id="shown" aria-live="polite"></p>
+      <table id="table"><thead></thead><tbody></tbody></table>
+      <p class="none" id="none" hidden>No movies match. Try another search or filter.</p>
+    </section>
+    <div class="bottom">
+      <p class="source" id="source"></p>
+      <button class="quiet" id="manage" type="button">Manage accounts</button>
+    </div>
+  </main>
+</div>
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+
+<script>
+// Same question and answer as the family sign-up page. The answer is the PARTY_PASSWORD secret in Cloudflare.
+const QUESTION = 'Nickname for Helen and Marie’s dad, also Sylvester Stallone’s character, in all capital letters';
+
+const $ = (id) => document.getElementById(id);
+function h(tag, props = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k in el) el[k] = v;
+    else el.setAttribute(k, v);
+  }
+  el.append(...kids.filter((k) => k != null && k !== false));
+  return el;
+}
+
+let list = { films: [] };
+let members = [];
+let signedIn = false;
+let loadError = '';
+
+const plain = (s) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const has = (m, rank) => rank in m.films;
+const mean = (nums) => (nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null);
+const ratingsFor = (rank) => members.map((m) => m.films[rank]).filter((r) => r != null);
+const when = (ms) => new Date(ms).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+async function api(path, method = 'GET', body) {
+  const res = await fetch('/api/' + path, {
+    method,
+    headers: body ? { 'content-type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({ error: 'The server did not answer properly. Try again in a minute.' }));
+  if (!res.ok || data.error) throw Object.assign(new Error(data.error || 'Something went wrong.'), { status: res.status });
+  return data;
+}
+
+async function loadMembers() {
+  try {
+    const data = await api('movies');
+    members = data.members;
+    signedIn = data.signedIn;
+    loadError = '';
+  } catch (e) {
+    loadError = e.message;
+  }
+  render();
+}
+
+// ---- Page ----
+function renderPeople() {
+  if (loadError) {
+    $('people').replaceChildren(h('div', { className: 'empty', role: 'alert' },
+      h('p', {}, 'Our ratings could not be loaded. ' + loadError),
+      h('button', { className: 'solid', type: 'button', onclick: loadMembers }, 'Try again')));
+    return;
+  }
+  if (!members.length) {
+    $('people').replaceChildren(h('div', { className: 'empty' },
+      h('p', {}, 'Nobody has been added yet. Add a Letterboxd account to see what they have watched and how they rated it.'),
+      h('button', { className: 'solid', type: 'button', onclick: openManage }, 'Add an account')));
+    return;
+  }
+  const total = list.films.length;
+  $('people').replaceChildren(h('div', { className: 'people' }, ...members.map((m) => {
+    const seen = Object.keys(m.films).length;
+    const avg = mean(Object.values(m.films).filter((r) => r != null));
+    const status = m.error
+      ? `${m.error} ${m.syncedAt ? 'Showing ratings from ' + when(m.syncedAt) + '.' : 'Import an export to fill this in.'}`
+      : !m.importedAt ? 'Recent diary only. Import an export for full history.' : 'Updated ' + when(m.syncedAt || m.importedAt);
+    return h('section', { className: 'ticket' },
+      h('h2', {}, h('a', { href: `https://letterboxd.com/${m.username}/` }, m.name)),
+      h('p', { className: 'count' }, `${seen} of ${total} seen` + (avg == null ? '' : `, ${avg.toFixed(1)} average`)),
+      h('div', { className: 'bar' }, h('i', { style: `width:${(seen / total) * 100}%` })),
+      h('p', { className: 'status' }, status));
+  })));
+}
+
+function setOptions(select, options) {
+  const keep = select.value;
+  select.replaceChildren(...options.map(([value, label]) => h('option', { value }, label)));
+  if (options.some(([v]) => v === keep)) select.value = keep;
+}
+
+function renderOptions() {
+  const show = [['all', 'All movies']];
+  const sort = [['rank', 'Letterboxd rank']];
+  if (members.length) {
+    if (members.length > 1) show.push(['none', 'None of us have seen'], ['every', 'All of us have seen']);
+    for (const m of members) show.push(['un:' + m.username, `${m.name} hasn’t seen`], ['by:' + m.username, `${m.name} has seen`]);
+    sort.push(['avg', members.length > 1 ? 'Our average rating' : 'Rating']);
+    if (members.length > 1) sort.push(['split', 'Biggest disagreement']);
+  }
+  setOptions($('show'), show);
+  setOptions($('sort'), sort);
+}
+
+function cell(m, rank) {
+  if (!has(m, rank)) return h('td', { className: 'who no' }, h('span', { role: 'img', 'aria-label': 'Not seen' }, '–'));
+  const r = m.films[rank];
+  if (r == null) return h('td', { className: 'who' }, h('span', { className: 'chip seen', title: 'Seen, not rated' }, 'Seen'));
+  const chip = h('span', { className: 'chip', title: `${r} out of 5` }, `★ ${r}`);
+  chip.style.background = `color-mix(in srgb, var(--corn) ${Math.round(15 + r * 17)}%, #fffdf6)`;
+  return h('td', { className: 'who' }, chip);
+}
+
+function renderTable() {
+  const q = plain($('q').value.trim());
+  const [mode, who] = $('show').value.split(':');
+  const one = members.find((m) => m.username === who);
+  let rows = list.films.map(([title, year], i) => ({ title, year, rank: i + 1 })).filter(({ title, year, rank }) => {
+    if (q && !plain(title).includes(q) && String(year) !== q) return false;
+    if (mode === 'none') return !members.some((m) => has(m, rank));
+    if (mode === 'every') return members.every((m) => has(m, rank));
+    if (mode === 'un') return !has(one, rank);
+    if (mode === 'by') return has(one, rank);
+    return true;
+  });
+  const by = $('sort').value;
+  if (by !== 'rank') {
+    const score = ({ rank }) => {
+      const r = ratingsFor(rank);
+      if (by === 'avg') return mean(r) ?? -1;
+      return r.length > 1 ? Math.max(...r) - Math.min(...r) : -1;
+    };
+    rows = rows.map((r) => [score(r), r]).sort((a, b) => b[0] - a[0] || a[1].rank - b[1].rank).map(([, r]) => r);
+  }
+  $('table').tHead.replaceChildren(h('tr', {},
+    h('th', { scope: 'col', className: 'rank', style: 'color:inherit;font:inherit;font-weight:600' }, '#'),
+    h('th', { scope: 'col', className: 'film' }, 'Movie'),
+    ...members.map((m) => h('th', { scope: 'col', className: 'who' }, m.name))));
+  $('table').tBodies[0].replaceChildren(...rows.map(({ title, year, rank }) => h('tr', {},
+    h('td', { className: 'rank' }, String(rank)),
+    h('th', { scope: 'row', className: 'film' }, title, year ? ' ' : null, year ? h('span', {}, String(year)) : null),
+    ...members.map((m) => cell(m, rank)))));
+  $('table').hidden = !rows.length;
+  $('none').hidden = !!rows.length;
+  $('shown').textContent = `${rows.length} ${rows.length === 1 ? 'movie' : 'movies'}`;
+}
+
+function render() {
+  const total = list.films.length;
+  const seenByAny = list.films.filter((_, i) => members.some((m) => has(m, i + 1))).length;
+  $('tagline').replaceChildren(...(members.length
+    ? [members.length > 1 ? 'Between us ' : 'Seen ', h('b', {}, String(seenByAny)), ' down ', h('b', {}, String(total - seenByAny)), ' to go']
+    : ['Now showing: all of them']));
+  renderPeople();
+  renderOptions();
+  renderTable();
+}
+
+// ---- Letterboxd export ----
+function parseCsv(text) {
+  const rows = [];
+  let row = [], field = '', quoted = false;
+  text = text.replace(/^\ufeff/, '');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c !== '"') field += c;
+      else if (text[i + 1] === '"') { field += '"'; i++; }
+      else quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') { row.push(field); field = ''; }
+    else if (c === '\n') { row.push(field.replace(/\r$/, '')); rows.push(row); row = []; field = ''; }
+    else field += c;
+  }
+  if (field || row.length) { row.push(field.replace(/\r$/, '')); rows.push(row); }
+  const [head = [], ...rest] = rows;
+  const [name, year, rating] = ['Name', 'Year', 'Rating'].map((k) => head.indexOf(k));
+  if (name < 0 || year < 0) return [];
+  return rest.filter((r) => r[name]).map((r) => [r[name], Number(r[year]) || null, rating < 0 ? null : Number(r[rating]) || null]);
+}
+
+// Reads named files out of a zip using its central directory
+async function unzip(buffer, wanted) {
+  const view = new DataView(buffer);
+  let end = buffer.byteLength - 22;
+  while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--;
+  if (end < 0) throw new Error('That zip file could not be read. Download a fresh export and try again.');
+  const out = {};
+  let at = view.getUint32(end + 16, true);
+  for (let n = view.getUint16(end + 10, true); n > 0; n--) {
+    const method = view.getUint16(at + 10, true);
+    const size = view.getUint32(at + 20, true);
+    const nameLength = view.getUint16(at + 28, true);
+    const start = view.getUint32(at + 42, true);
+    const name = new TextDecoder().decode(new Uint8Array(buffer, at + 46, nameLength));
+    if (wanted.includes(name)) {
+      const data = start + 30 + view.getUint16(start + 26, true) + view.getUint16(start + 28, true);
+      const blob = new Blob([new Uint8Array(buffer, data, size)]);
+      out[name] = await new Response(method ? blob.stream().pipeThrough(new DecompressionStream('deflate-raw')) : blob).text();
+    }
+    at += 46 + nameLength + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
+  }
+  return out;
+}
+
+async function readExport(files) {
+  const films = [];
+  for (const file of files) {
+    if (/\.zip$/i.test(file.name)) {
+      const found = await unzip(await file.arrayBuffer(), ['watched.csv', 'ratings.csv']);
+      for (const text of Object.values(found)) films.push(...parseCsv(text));
+    } else films.push(...parseCsv(await file.text()));
+  }
+  if (!films.length) throw new Error('No films were found. Choose the zip that Letterboxd gave you, or its watched.csv and ratings.csv.');
+  return films;
+}
+
+// ---- Accounts dialog ----
+const dlg = $('dlg');
+function openManage() {
+  drawManage();
+  if (!dlg.open) dlg.showModal();
+}
+
+function drawManage(message = '', bad = false) {
+  const msg = h('p', { className: 'msg' + (bad ? ' bad' : ''), role: 'status' }, message);
+  const say = (text, isBad) => { msg.textContent = text; msg.className = 'msg' + (isBad ? ' bad' : ''); };
+  const run = async (button, busy, work) => {
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = busy;
+    try {
+      await work();
+    } catch (e) {
+      if (e.status === 401 && signedIn) { signedIn = false; drawManage('You were signed out. Sign in again.', true); }
+      else say(e.message, true);
+    } finally {
+      button.disabled = false;
+      button.textContent = label;
+    }
+  };
+  const close = h('button', { className: 'quiet close', type: 'button', onclick: () => dlg.close() }, 'Close');
+
+  if (!signedIn) {
+    const pw = h('input', { type: 'password', autocomplete: 'current-password', required: true });
+    const go = h('button', { className: 'solid', type: 'submit' }, 'Sign in');
+    dlg.replaceChildren(h('h2', { id: 'dlgTitle' }, 'Family only past this point'),
+      h('form', { onsubmit: (e) => {
+        e.preventDefault();
+        run(go, 'Signing in…', async () => {
+          await api('login', 'POST', { password: pw.value });
+          signedIn = true;
+          drawManage();
+        });
+      } }, h('label', {}, QUESTION, pw), go), msg, close);
+    return;
+  }
+
+  const user = h('input', { required: true, autocapitalize: 'none', autocomplete: 'off', spellcheck: false });
+  const name = h('input', { maxLength: 30, autocomplete: 'off' });
+  const add = h('button', { className: 'solid', type: 'submit' }, 'Add account');
+  const form = h('form', { onsubmit: (e) => {
+    e.preventDefault();
+    run(add, 'Checking Letterboxd…', async () => {
+      const username = user.value.trim().replace(/^.*letterboxd\.com\//i, '').replace(/\/.*$/, '');
+      const { warning } = await api('movies/members', 'POST', { username, name: name.value });
+      await loadMembers();
+      drawManage(warning ? `Added, but ${warning} Import an export to fill in their movies.` : 'Added. Import their export to fill in older movies.', !!warning);
+    });
+  } },
+  h('label', {}, 'Letterboxd username', user),
+  h('label', {}, 'Name to show (optional)', name), add);
+
+  const accounts = members.map((m) => {
+    const file = h('input', { type: 'file', accept: '.zip,.csv', multiple: true, hidden: true });
+    const pick = h('button', { className: 'quiet', type: 'button', onclick: () => file.click() }, 'Import export');
+    file.addEventListener('change', () => run(pick, 'Importing…', async () => {
+      const films = await readExport([...file.files]).finally(() => { file.value = ''; });
+      await api(`movies/members/${m.username}/import`, 'POST', { films });
+      await loadMembers();
+      const now = members.find((x) => x.username === m.username);
+      drawManage(`Imported. ${m.name} has seen ${Object.keys(now.films).length} of the ${list.films.length}.`);
+    }));
+    const remove = h('button', { className: 'quiet', type: 'button', onclick: () => {
+      if (!confirm(`Remove ${m.name} and their ratings from this page?`)) return;
+      run(remove, 'Removing…', async () => {
+        await api(`movies/members/${m.username}`, 'DELETE');
+        await loadMembers();
+        drawManage(`${m.name} was removed.`);
+      });
+    } }, 'Remove');
+    return h('div', { className: 'account' }, h('div', {}, m.name, h('small', {}, m.username)), file, pick, remove);
+  });
+
+  dlg.replaceChildren(h('h2', { id: 'dlgTitle' }, 'Letterboxd accounts'),
+    h('p', {}, 'New diary entries show up here on their own. Letterboxd only shares the latest 50, so import an export once to get everything older.'),
+    ...accounts,
+    h('h3', {}, 'Add someone'), form,
+    h('h3', {}, 'Getting an export'),
+    h('p', {}, 'On letterboxd.com, open Settings, then Data, and choose Export your data. Import the zip here as it is.'),
+    msg, close);
+}
+
+$('manage').addEventListener('click', openManage);
+$('q').addEventListener('input', renderTable);
+$('show').addEventListener('change', renderTable);
+$('sort').addEventListener('change', renderTable);
+
+(async () => {
+  try {
+    list = await (await fetch('films.json')).json();
+  } catch {
+    $('people').replaceChildren(h('div', { className: 'empty', role: 'alert' }, h('p', { style: 'margin:0' }, 'The movie list could not be loaded. Refresh to try again.')));
+    return;
+  }
+  const updated = new Date(list.updated + 'T12:00').toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' });
+  $('source').replaceChildren('Ranking: ', h('a', { href: list.source }, list.name), `, as of ${updated}.`);
+  renderOptions();
+  renderTable();
+  loadMembers();
+})();
+</script>
+</body>
+</html>

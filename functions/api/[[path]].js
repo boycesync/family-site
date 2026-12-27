@@ -6,7 +6,7 @@ const SESSION_SECONDS = 60 * 60 * 24 * 60; // 60 days
 const enc = new TextEncoder();
 let attendeesReady = false; // attendees table is created on first use, so older databases keep working
 
-const json = (data, status = 200, headers = {}) =>
+export const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), {
     status,
     headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers },
@@ -30,19 +30,19 @@ async function makeToken(env) {
   return `${exp}.${await hmac(env.PARTY_PASSWORD, 'session:' + exp)}`;
 }
 
-async function validToken(env, token) {
+export async function validToken(env, token) {
   if (!token) return false;
   const [exp, sig] = token.split('.');
   if (!exp || !sig || Number(exp) < Date.now() / 1000) return false;
   return safeEqual(sig, await hmac(env.PARTY_PASSWORD, 'session:' + exp));
 }
 
-function getCookie(request, name) {
+export function getCookie(request, name) {
   const m = (request.headers.get('cookie') || '').match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
   return m ? m[1] : null;
 }
 
-const clean = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+export const clean = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const int = (v, min, max, dflt) => {
   const n = Math.floor(Number(v));
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : dflt;
