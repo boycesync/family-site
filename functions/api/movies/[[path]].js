@@ -67,6 +67,25 @@ function mergeFilms(target, films) {
   return target;
 }
 
+// ---- Diaries ----
+// One viewing is [title, year, date watched as YYYY-MM-DD, rating or null, 1 when a rewatch].
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+// The feed's viewings are stored by Letterboxd's own number, so editing one on Letterboxd replaces it here
+function mergeViewings(target, films) {
+  for (const { id, viewing } of films) if (id && DATE.test(viewing[2])) target[id] = viewing;
+  return target;
+}
+
+// Everything from the export and the feed, newest first. An export has no numbers, so the same film on the same day counts once.
+function diaryOf(m) {
+  const all = new Map();
+  for (const v of [...JSON.parse(m.diary_imported || '[]'), ...Object.values(JSON.parse(m.diary_feed || '{}'))]) {
+    all.set(`${norm(v[0])}|${v[1] || ''}|${v[2]}`, v);
+  }
+  return [...all.values()].sort((x, y) => (x[2] < y[2] ? 1 : x[2] > y[2] ? -1 : 0));
+}
+
 // ---- Letterboxd feed ----
 const decode = (s) =>
   s
@@ -87,7 +106,10 @@ function parseFeed(xml) {
       return m ? decode(m[1].trim()) : '';
     };
     const title = tag('filmTitle');
-    if (title) films.push([title, Number(tag('filmYear')) || null, Number(tag('memberRating')) || null]);
+    if (!title) continue;
+    const film = [title, Number(tag('filmYear')) || null, Number(tag('memberRating')) || null];
+    const id = (item.match(/<guid[^>]*>[^<]*?(\d+)<\/guid>/) || [])[1];
+    films.push({ film, id, viewing: [film[0], film[1], tag('watchedDate'), film[2], tag('rewatch') === 'Yes' ? 1 : 0] });
   }
   return films.reverse(); // the feed is newest first; the newest rating should win
 }
@@ -116,22 +138,37 @@ async function refresh(db, member) {
   member.error = feed.error || '';
   if (feed.films) {
     member.synced_at = now;
-    member.feed = JSON.stringify(mergeFilms(JSON.parse(member.feed), feed.films));
+    member.feed = JSON.stringify(mergeFilms(JSON.parse(member.feed), feed.films.map((f) => f.film)));
+    member.diary_feed = JSON.stringify(mergeViewings(JSON.parse(member.diary_feed || '{}'), feed.films));
   }
-  await db
-    .prepare('UPDATE movie_members SET feed=?, synced_at=?, checked_at=?, error=? WHERE username=?')
-    .bind(member.feed, member.synced_at, member.checked_at, member.error, member.username)
-    .run();
+  const saves = [
+    db
+      .prepare('UPDATE movie_members SET feed=?, synced_at=?, checked_at=?, error=? WHERE username=?')
+      .bind(member.feed, member.synced_at, member.checked_at, member.error, member.username),
+  ];
+  if (feed.films) saves.push(saveDiaryFeed(db, member.username, member.diary_feed));
+  await db.batch(saves);
 }
 
-function publicMember(m) {
+const saveDiaryFeed = (db, username, feed) =>
+  db
+    .prepare('INSERT INTO movie_diaries (username, feed) VALUES (?,?) ON CONFLICT(username) DO UPDATE SET feed=excluded.feed')
+    .bind(username, feed);
+
+// `everyone` holds all the viewings on the calendar, from every member's diary
+function publicMember(m, diary, everyone) {
   const all = mergeFilms(JSON.parse(m.imported), Object.values(JSON.parse(m.feed)));
   const films = {}; // movie id -> rating, or null when seen but not rated
   for (const [title, year, rating] of Object.values(all)) {
     const id = findId(title, year);
     if (id) films[id] = rating ?? films[id] ?? null;
   }
-  return { username: m.username, name: m.name, films, syncedAt: m.synced_at, importedAt: m.imported_at, error: m.error };
+  const seen = {}; // "title|year" -> rating, for calendar movies this member has seen at any time, dated or not
+  for (const [title, year] of everyone) {
+    const film = all[`${norm(title)}|${year || ''}`];
+    if (film) seen[`${title}|${year || ''}`] = film[2];
+  }
+  return { username: m.username, name: m.name, films, diary, seen, syncedAt: m.synced_at, importedAt: m.imported_at, error: m.error };
 }
 
 // ---- Routes ----
@@ -164,18 +201,33 @@ async function handle(request, env, [a, rawName, action]) {
           created_at TEXT DEFAULT CURRENT_TIMESTAMP
         )`
       ),
+      db.prepare(
+        `CREATE TABLE IF NOT EXISTS movie_diaries (
+          username TEXT PRIMARY KEY COLLATE NOCASE,
+          feed TEXT NOT NULL DEFAULT '{}',
+          imported TEXT NOT NULL DEFAULT '[]',
+          imported_at INTEGER
+        )`
+      ),
     ];
     if (!existing) {
       for (const starter of STARTERS) {
         setup.push(db.prepare('INSERT INTO movie_members (username, name) VALUES (?,?) ON CONFLICT(username) DO NOTHING').bind(...starter));
       }
     }
-    for (const [username, { exportedAt, films }] of Object.entries(EXPORTS)) {
+    for (const [username, { exportedAt, films, diary }] of Object.entries(EXPORTS)) {
       const at = Date.parse(exportedAt);
       setup.push(
         db
           .prepare('UPDATE movie_members SET imported=?, imported_at=? WHERE username=? AND COALESCE(imported_at, 0) < ?')
-          .bind(JSON.stringify(mergeFilms({}, films)), at, username, at)
+          .bind(JSON.stringify(mergeFilms({}, films)), at, username, at),
+        db
+          .prepare(
+            `INSERT INTO movie_diaries (username, imported, imported_at) SELECT username, ?, ? FROM movie_members WHERE username=?
+             ON CONFLICT(username) DO UPDATE SET imported=excluded.imported, imported_at=excluded.imported_at
+             WHERE COALESCE(movie_diaries.imported_at, 0) < excluded.imported_at`
+          )
+          .bind(JSON.stringify(diary), at, username)
       );
     }
     await db.batch(setup);
@@ -185,9 +237,16 @@ async function handle(request, env, [a, rawName, action]) {
   const signedIn = !!env.PARTY_PASSWORD && (await validToken(env, getCookie(request, 'party_session')));
 
   if (!a && method === 'GET') {
-    const { results } = await db.prepare('SELECT * FROM movie_members ORDER BY created_at, rowid').all();
+    const { results } = await db
+      .prepare(
+        `SELECT m.*, d.feed AS diary_feed, d.imported AS diary_imported FROM movie_members m
+         LEFT JOIN movie_diaries d ON d.username = m.username ORDER BY m.created_at, m.rowid`
+      )
+      .all();
     await Promise.all(results.filter((m) => Date.now() - m.checked_at > REFRESH_MS).map((m) => refresh(db, m)));
-    return json({ signedIn, members: results.map(publicMember) });
+    const diaries = results.map(diaryOf);
+    const everyone = diaries.flat();
+    return json({ signedIn, members: results.map((m, i) => publicMember(m, diaries[i], everyone)) });
   }
 
   if (a !== 'members') return json({ error: 'Not found' }, 404);
@@ -205,9 +264,10 @@ async function handle(request, env, [a, rawName, action]) {
         `INSERT INTO movie_members (username, name, feed, synced_at, checked_at, error) VALUES (?,?,?,?,?,?)
          ON CONFLICT(username) DO NOTHING`
       )
-      .bind(username, clean(body.name, 30) || username, JSON.stringify(mergeFilms({}, feed.films || [])), feed.films ? now : null, now, feed.error || '')
+      .bind(username, clean(body.name, 30) || username, JSON.stringify(mergeFilms({}, (feed.films || []).map((f) => f.film))), feed.films ? now : null, now, feed.error || '')
       .run();
     if (!r.meta.changes) return json({ error: 'That account is already on the page.' }, 409);
+    await saveDiaryFeed(db, username, JSON.stringify(mergeViewings({}, feed.films || []))).run();
     return json({ ok: true, warning: feed.error || '' });
   }
 
@@ -215,24 +275,31 @@ async function handle(request, env, [a, rawName, action]) {
   if (!member) return json({ error: 'That account is not on the page.' }, 404);
 
   if (action === 'import' && method === 'POST') {
-    const films = (Array.isArray(body.films) ? body.films : [])
-      .slice(0, MAX_IMPORT)
-      .map((f) => {
-        const [title, year, rating] = Array.isArray(f) ? f : [];
-        const stars = Number(rating);
-        return [clean(title, 200), Number(year) || null, stars >= 0.5 && stars <= 5 ? stars : null];
-      })
+    const rows = (list) => (Array.isArray(list) ? list : []).slice(0, MAX_IMPORT).filter(Array.isArray);
+    const stars = (rating) => (Number(rating) >= 0.5 && Number(rating) <= 5 ? Number(rating) : null);
+    const films = rows(body.films)
+      .map(([title, year, rating]) => [clean(title, 200), Number(year) || null, stars(rating)])
       .filter(([title]) => title);
+    const diary = rows(body.diary)
+      .map(([title, year, date, rating, again]) => [clean(title, 200), Number(year) || null, clean(date, 10), stars(rating), again ? 1 : 0])
+      .filter(([title, , date]) => title && DATE.test(date));
     if (!films.length) return json({ error: 'No films were found in that file.' }, 400);
     // A new export is the latest word, so it replaces what the feed had gathered so far.
-    await db
-      .prepare("UPDATE movie_members SET imported=?, imported_at=?, feed='{}', checked_at=0 WHERE username=?")
-      .bind(JSON.stringify(mergeFilms({}, films)), Date.now(), member.username)
-      .run();
+    const now = Date.now();
+    const saves = [
+      db
+        .prepare("UPDATE movie_members SET imported=?, imported_at=?, feed='{}', checked_at=0 WHERE username=?")
+        .bind(JSON.stringify(mergeFilms({}, films)), now, member.username),
+    ];
+    // Files without a diary leave the calendar as it is
+    if (diary.length) {
+      saves.push(db.prepare('INSERT OR REPLACE INTO movie_diaries (username, imported, imported_at) VALUES (?,?,?)').bind(member.username, JSON.stringify(diary), now));
+    }
+    await db.batch(saves);
     return json({ ok: true, count: films.length });
   }
   if (!action && method === 'DELETE') {
-    await db.prepare('DELETE FROM movie_members WHERE username=?').bind(member.username).run();
+    await db.batch(['movie_members', 'movie_diaries'].map((table) => db.prepare(`DELETE FROM ${table} WHERE username=?`).bind(member.username)));
     return json({ ok: true });
   }
   return json({ error: 'Not found' }, 404);
