@@ -47,6 +47,12 @@
   .board p { font-size:clamp(1.35rem,4.6vw,2.3rem); line-height:1.15; padding:10px 0 12px; letter-spacing:.05em; }
   .board p b { font-weight:400; color:var(--red); }
 
+  /* Top movies or calendar */
+  .views { display:flex; justify-content:center; gap:26px; margin:-12px 0 12px; font:400 1.5rem/1 var(--display); letter-spacing:.05em; text-transform:uppercase; }
+  .views a { padding:7px 2px 5px; border-bottom:3px solid transparent; color:var(--velvet-muted); text-decoration:none; }
+  .views a:hover { color:var(--velvet-ink); }
+  .views a[aria-current] { color:var(--corn); border-color:var(--corn); }
+
   /* One quiet line per person */
   .people { display:flex; flex-wrap:wrap; gap:4px 28px; margin:10px 0 0; padding:0 10px; font-size:.88rem; }
   .ticket { display:flex; align-items:center; gap:10px; flex:1 1 240px; min-width:0; }
@@ -112,6 +118,21 @@
   .stats dd { margin:0; font:400 1.75rem/1.15 var(--display); letter-spacing:.03em; white-space:nowrap; }
   .stats .no { font:400 .92rem/2 Archivo,system-ui,sans-serif; letter-spacing:0; color:#6f6359; }
   .stats .star { color:var(--red); }
+
+  /* The calendar: the same strips, by month, with the day they were watched on the left */
+  .month h2 { position:sticky; top:0; z-index:1; display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:22px 0 0; padding:9px 10px 7px; background:var(--velvet); color:var(--corn);
+    font:400 2rem/1 var(--display); text-transform:uppercase; letter-spacing:.05em; }
+  .month h2 small { font:400 .88rem/1 Archivo,system-ui,sans-serif; text-transform:none; letter-spacing:0; color:var(--velvet-muted); }
+  .month .films { margin-top:4px; gap:8px; }
+  .month .strip { padding-top:7px; padding-bottom:7px; }
+  .month .strip h3 { font-size:clamp(1.5rem,3vw,1.9rem); }
+  .month .made { font-size:.85rem; font-weight:500; }
+  .day small { display:block; font:600 .76rem/1.3 Archivo,system-ui,sans-serif; color:#5f5347; }
+  .month .stats div { width:138px; }
+  .month .stats .on { white-space:normal; font:400 .78rem/1.3 Archivo,system-ui,sans-serif; letter-spacing:0; color:#5f5347; }
+  .month .stats .other dd { color:#6f6359; }
+  .month .stats .other .star { color:inherit; }
+
   .none { padding:26px 18px 34px; margin:14px 0 0; border-radius:6px; background:var(--paper); text-align:center; color:var(--muted); }
   .source { margin:20px 0 0; font-size:.88rem; color:var(--velvet-muted); }
   .bottom { display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; margin-top:20px; }
@@ -175,6 +196,8 @@
     </div>
   </header>
   <main>
+    <nav class="views" aria-label="Views"><a id="toTop" href="#">Top movies</a><a id="toCalendar" href="#calendar">Calendar</a></nav>
+    <div id="listView">
     <section class="tools" aria-label="Choose movies">
       <div class="years">
         <output id="yearShown" for="from to"></output>
@@ -193,6 +216,13 @@
     <div id="people"></div>
     <ol class="films" id="films" aria-label="Movies"></ol>
     <p class="none" id="none" hidden></p>
+    </div>
+    <div id="calendarView" hidden>
+      <section class="tools" id="calendarTools" aria-label="Choose movies" hidden>
+        <label class="check"><input id="both" type="checkbox"><span id="bothLabel"></span></label>
+      </section>
+      <div id="months"></div>
+    </div>
     <div class="bottom">
       <p class="source" id="source"></p>
       <button class="quiet" id="manage" type="button">Manage accounts</button>
@@ -221,6 +251,7 @@ let list = { years: {} };
 let members = [];
 let signedIn = false;
 let loadError = '';
+let loaded = false; // whether the members have been asked for and answered
 
 const plain = (s) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const has = (m, id) => id in m.films;
@@ -275,6 +306,7 @@ async function loadMembers() {
   } catch (e) {
     loadError = e.message;
   }
+  loaded = true;
   render();
 }
 
@@ -348,6 +380,8 @@ function drawBulbs() {
   $('bulbs').replaceChildren(...spots.map(([x, y]) => h('i', { style: `left:${x + inset}px;top:${y + inset}px` })));
 }
 
+const searchLink = (title, year) => `https://letterboxd.com/search/films/${encodeURIComponent(`${title.replace(/[/?#%]/g, ' ')} ${year || ''}`.trim())}/`;
+
 function renderFilms() {
   const q = plain($('q').value.trim());
   // A search looks through everything listed for the chosen years, not only the top 50
@@ -361,7 +395,7 @@ function renderFilms() {
   $('films').replaceChildren(...rows.map(({ id, year, title, gross, rank, oscar, tomato, page }) => h('li', { className: 'strip' },
     h('div', { className: 'rank' }, rank ? String(rank) : h('span', { role: 'img', 'aria-label': 'Not ranked', title: 'Not ranked here' }, '–')),
     h('div', {},
-      h('h3', {}, h('a', { href: `https://letterboxd.com/search/films/${encodeURIComponent(`${title.replace(/[/?#%]/g, ' ')} ${year}`)}/`, title: 'Find on Letterboxd' }, title)),
+      h('h3', {}, h('a', { href: searchLink(title, year), title: 'Find on Letterboxd' }, title)),
       a !== b ? h('span', { className: 'made' }, String(year)) : null,
       oscar ? h('span', { className: 'oscar' + (oscar === 2 ? ' won' : '') }, oscar === 2 ? 'Best Picture winner' : 'Best Picture nominee') : null),
     h('dl', { className: 'stats' },
@@ -373,6 +407,79 @@ function renderFilms() {
     ? `The Best Picture nominees for ${spanText()} have not been announced yet.`
     : 'No movies match. Try another search or more years.';
   $('shown').textContent = `${rows.length} ${rows.length === 1 ? 'movie' : 'movies'}`;
+}
+
+// ---- Calendar ----
+const onCalendar = () => location.hash === '#calendar';
+const dateOf = (day) => new Date(day + 'T12:00'); // noon, so no time zone moves it to another day
+const monthName = (day, month = 'long') => dateOf(day).toLocaleDateString([], { month, year: 'numeric' });
+const filmKey = (title, year) => `${title}|${year || ''}`;
+
+// [{ month, films: [{ title, year, last, by: [each member's viewings that month] }] }], newest first
+function calendarMonths() {
+  const months = new Map();
+  members.forEach((m, i) => {
+    for (const [title, year, day, rating, again] of m.diary) {
+      const key = filmKey(title, year);
+      if ($('both').checked && !members.every((x) => key in x.seen)) continue;
+      const month = day.slice(0, 7);
+      if (!months.has(month)) months.set(month, new Map());
+      const films = months.get(month);
+      if (!films.has(key)) films.set(key, { title, year, last: '', by: members.map(() => []) });
+      const film = films.get(key);
+      film.by[i].push({ day, rating, again });
+      if (day > film.last) film.last = day;
+    }
+  });
+  const newest = (x, y) => (x < y ? 1 : x > y ? -1 : 0);
+  return [...months].sort(([x], [y]) => newest(x, y))
+    .map(([month, films]) => ({ month, films: [...films.values()].sort((x, y) => newest(x.last, y.last) || x.title.localeCompare(y.title)) }));
+}
+
+const stars = (r) => (r == null ? ['Seen'] : [h('span', { className: 'star', role: 'img', 'aria-label': 'stars' }, '★'), ` ${r}`]);
+
+// This month's rating and days. Someone who saw it another time gets a fainter rating and when that was.
+function viewingStat(m, film, viewings) {
+  const cell = (kind, rating, note) => h('div', { className: kind },
+    h('dt', { title: m.name }, m.name), h('dd', { className: rating == null ? 'no' : '' }, ...stars(rating)), h('dd', { className: 'on' }, note));
+  const key = filmKey(film.title, film.year);
+  if (viewings.length) {
+    const days = [...viewings].sort((x, y) => (x.day < y.day ? -1 : 1));
+    const month = dateOf(days[0].day).toLocaleDateString([], { month: 'short' });
+    const rating = days.reduce((r, v) => v.rating ?? r, null);
+    return cell('', rating ?? m.seen[key], `${month} ${days.map((v) => Number(v.day.slice(8))).join(', ')}${days.some((v) => v.again) ? ', rewatch' : ''}`);
+  }
+  if (!(key in m.seen)) return h('div', {}, h('dt', { title: m.name }, m.name), h('dd', { className: 'no' }, 'Not seen'));
+  const other = m.diary.find(([title, year]) => filmKey(title, year) === key);
+  return cell('other', m.seen[key], other ? monthName(other[2], 'short') : 'Date not logged');
+}
+
+function renderCalendar() {
+  $('calendarTools').hidden = members.length < 2;
+  $('bothLabel').textContent = `Only movies ${members.length === 2 ? 'both' : 'all'} of us have seen`;
+  const months = calendarMonths();
+  const count = months.reduce((n, m) => n + m.films.length, 0);
+  setLetters($('heading'), 'What we watched');
+  $('tagline').replaceChildren(...(count
+    ? [h('b', {}, String(new Set(months.flatMap((m) => m.films.map((f) => filmKey(f.title, f.year)))).size)), ` movies since ${monthName(months[months.length - 1].month + '-01')}`]
+    : ['Month by month']));
+  if (loadError) {
+    $('months').replaceChildren(h('div', { className: 'empty', role: 'alert' },
+      h('p', {}, 'Our diaries could not be loaded. ' + loadError),
+      h('button', { className: 'solid', type: 'button', onclick: loadMembers }, 'Try again')));
+    return;
+  }
+  if (!count) {
+    $('months').replaceChildren(h('p', { className: 'none' }, !loaded ? 'Loading…'
+      : $('both').checked ? 'No movies on the calendar have been seen by everyone yet.' : 'No diary entries yet. Movies logged on Letterboxd with a date show up here.'));
+    return;
+  }
+  $('months').replaceChildren(...months.map(({ month, films }) => h('section', { className: 'month' },
+    h('h2', {}, monthName(month + '-01'), h('small', {}, `${films.length} ${films.length === 1 ? 'movie' : 'movies'}`)),
+    h('ol', { className: 'films' }, ...films.map((film) => h('li', { className: 'strip' },
+      h('div', { className: 'rank day' }, String(Number(film.last.slice(8))), h('small', {}, dateOf(film.last).toLocaleDateString([], { weekday: 'short' }))),
+      h('div', {}, h('h3', {}, h('a', { href: searchLink(film.title, film.year), title: 'Find on Letterboxd' }, film.title)), film.year ? h('span', { className: 'made' }, String(film.year)) : null),
+      h('dl', { className: 'stats' }, ...members.map((m, i) => viewingStat(m, film, film.by[i])))))))));
 }
 
 function drawSpan() {
@@ -407,6 +514,12 @@ function jumpYear(e) {
 }
 
 function render() {
+  const calendar = onCalendar();
+  $('listView').hidden = $('source').hidden = calendar;
+  $('calendarView').hidden = !calendar;
+  $(calendar ? 'toCalendar' : 'toTop').setAttribute('aria-current', 'page');
+  $(calendar ? 'toTop' : 'toCalendar').removeAttribute('aria-current');
+  if (calendar) { renderCalendar(); return; }
   drawSpan();
   const films = currentFilms();
   const seen = films.filter((f) => members.some((m) => has(m, f.id))).length;
@@ -414,7 +527,7 @@ function render() {
   $('tagline').replaceChildren(...(members.length && films.length
     ? [members.length > 1 ? 'Between us ' : 'Seen ', h('b', {}, String(seen)), ' down ', h('b', {}, String(films.length - seen)), ' to go']
     : [`Ranked by ${domestic() ? 'US and Canada' : 'worldwide'} box office`]));
-  renderPeople();
+  if (loaded) renderPeople();
   renderFilms();
 }
 
@@ -437,8 +550,12 @@ function parseCsv(text) {
   if (field || row.length) { row.push(field.replace(/\r$/, '')); rows.push(row); }
   const [head = [], ...rest] = rows;
   const [name, year, rating] = ['Name', 'Year', 'Rating'].map((k) => head.indexOf(k));
-  if (name < 0 || year < 0) return [];
-  return rest.filter((r) => r[name]).map((r) => [r[name], Number(r[year]) || null, rating < 0 ? null : Number(r[rating]) || null]);
+  const [watched, again] = ['Watched Date', 'Rewatch'].map((k) => head.indexOf(k));
+  if (name < 0 || year < 0) return { films: [], diary: [] };
+  const films = rest.filter((r) => r[name]).map((r) => [r[name], Number(r[year]) || null, rating < 0 ? null : Number(r[rating]) || null]);
+  if (watched < 0) return { films, diary: [] };
+  const diary = rest.filter((r) => r[name] && r[watched]).map((r) => [r[name], Number(r[year]) || null, r[watched], Number(r[rating]) || null, r[again] === 'Yes' ? 1 : 0]);
+  return { films, diary };
 }
 
 // Reads named files out of a zip using its central directory
@@ -466,15 +583,19 @@ async function unzip(buffer, wanted) {
 }
 
 async function readExport(files) {
-  const films = [];
+  const parts = [];
   for (const file of files) {
     if (/\.zip$/i.test(file.name)) {
-      const found = await unzip(await file.arrayBuffer(), ['watched.csv', 'ratings.csv']);
-      for (const text of Object.values(found)) films.push(...parseCsv(text));
-    } else films.push(...parseCsv(await file.text()));
+      const found = await unzip(await file.arrayBuffer(), ['watched.csv', 'ratings.csv', 'diary.csv']);
+      for (const text of Object.values(found)) parts.push(parseCsv(text));
+    } else parts.push(parseCsv(await file.text()));
   }
-  if (!films.length) throw new Error('No films were found. Choose the zip that Letterboxd gave you, or its watched.csv and ratings.csv.');
-  return films;
+  // A diary holds the rating from each viewing, so its films go first and the current ratings win
+  parts.sort((x, y) => (y.diary.length > 0) - (x.diary.length > 0));
+  const films = parts.flatMap((p) => p.films);
+  const diary = parts.flatMap((p) => p.diary);
+  if (!films.length) throw new Error('No films were found. Choose the zip that Letterboxd gave you, or its watched.csv, ratings.csv and diary.csv.');
+  return { films, diary };
 }
 
 // ---- Accounts dialog ----
@@ -537,8 +658,8 @@ function drawManage(message = '', bad = false) {
     const file = h('input', { type: 'file', accept: '.zip,.csv', multiple: true, hidden: true });
     const pick = h('button', { className: 'quiet', type: 'button', onclick: () => file.click() }, 'Import export');
     file.addEventListener('change', () => run(pick, 'Importing…', async () => {
-      const films = await readExport([...file.files]).finally(() => { file.value = ''; });
-      await api(`movies/members/${m.username}/import`, 'POST', { films });
+      const found = await readExport([...file.files]).finally(() => { file.value = ''; });
+      await api(`movies/members/${m.username}/import`, 'POST', found);
       await loadMembers();
       const now = members.find((x) => x.username === m.username);
       drawManage(`Imported. ${m.name} has seen ${Object.keys(now.films).length} of the movies listed here, across all years.`);
@@ -571,6 +692,8 @@ $('to').addEventListener('input', moveYear);
 $('sort').addEventListener('change', renderFilms);
 $('span').addEventListener('click', jumpYear);
 $('oscars').addEventListener('change', render);
+$('both').addEventListener('change', renderCalendar);
+window.addEventListener('hashchange', render);
 for (const radio of document.querySelectorAll('input[name="gross"]')) radio.addEventListener('change', render);
 
 (async () => {
@@ -589,9 +712,7 @@ for (const radio of document.querySelectorAll('input[name="gross"]')) radio.addE
     handle.max = Math.max(...years);
     handle.value = handle.max;
   }
-  setLetters($('heading'), `Top movies of ${spanText()}`);
-  drawSpan();
-  renderFilms();
+  render();
   loadMembers();
 })();
 </script>

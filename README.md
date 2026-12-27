@@ -43,7 +43,8 @@ The 2026 sign-up sheet is read-only. The page has no editing controls, and the A
 - Anyone can view the page. Adding, importing or removing accounts (the **Manage accounts** button) needs the family password.
 - Ratings refresh from each person's public Letterboxd feed when someone opens the page, at most every 30 minutes. The GitHub Actions workflow `.github/workflows/letterboxd.yml` also requests the page's data every 3 hours, so new diary entries are picked up when nobody visits. The feed only holds the latest few diary entries (10 when checked in December 2026), so import each person's Letterboxd export once for full history.
 - `films.json` holds each year's 50 highest-grossing movies worldwide, its 50 highest in the US and Canada, and every Best Picture nominee, as `[title, worldwide gross, rank or null, 0 | 1 nominee | 2 winner, Rotten Tomatoes score or null, its page there or null, US and Canada gross or null]`. The page's year slider has a start and an end; for several years it shows the top 50 across all of them. It is a snapshot from Wikipedia (which quotes the Rotten Tomatoes scores) and does not update by itself.
-- `data/letterboxd/` holds films and ratings from Letterboxd exports that are built into the site.
+- The **Calendar** view (`/movies/#calendar`) lists every diary entry by the month it was watched, newest first. It uses the diaries in the exports plus new entries from the feed. Films marked as watched on Letterboxd without a date are not on it.
+- `data/letterboxd/` holds films, ratings and diary dates from Letterboxd exports that are built into the site. A diary row is `[title, year, date watched, rating or null, 1 if a rewatch]`.
 
 ## Notes
 
