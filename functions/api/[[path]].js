@@ -4,6 +4,9 @@
 const COOKIE = 'party_session';
 const SESSION_SECONDS = 60 * 60 * 24 * 60; // 60 days
 const enc = new TextEncoder();
+// The 2026 sign-up sheet is an archive: signed-in guests can read it, but every change is refused.
+// Set to false to open the sign-up sheet again.
+const ARCHIVED = true;
 let attendeesReady = false; // attendees table is created on first use, so older databases keep working
 
 const json = (data, status = 200, headers = {}) =>
@@ -92,6 +95,8 @@ async function handle({ request, env, params }) {
   }
 
   if (!(await validToken(env, getCookie(request, COOKIE)))) return json({ error: 'Not signed in' }, 401);
+
+  if (ARCHIVED && method !== 'GET') return json({ error: 'The 2026 sign-up sheet is now an archive and can no longer be changed.' }, 403);
 
   const db = env.DB;
   const [a, id, b] = parts;

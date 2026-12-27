@@ -17,20 +17,19 @@
   .orn { letter-spacing:.5em; font-size:1.1rem; opacity:.95; }
   header h1 { margin:6px 0 0; font-family:var(--serif); font-weight:800; font-size:2.1rem; letter-spacing:.01em; }
   header p { margin:6px 0 0; font-family:var(--serif); font-style:italic; font-size:1.05rem; opacity:.95; }
+  .archive { max-width:760px; margin:28px auto 0; width:calc(100% - 32px); background:var(--card); border:1px solid var(--line); border-top:5px solid var(--gold); border-radius:14px; padding:16px 18px; text-align:center; }
+  .archive h2 { margin:0; font-family:var(--serif); font-size:1.5rem; color:var(--red); }
+  .archive p { margin:6px 0 0; font-size:1.08rem; }
+  .archive .fine { color:var(--muted); font-size:.9rem; }
   main { max-width:760px; margin:0 auto; padding:26px 16px 16px; }
   .bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
   button { font:inherit; cursor:pointer; border-radius:10px; border:1px solid var(--line); background:#fff; padding:9px 14px; color:var(--ink); }
   button.primary { background:var(--red); border-color:var(--red); color:#fff; }
-  button.green { background:var(--green); border-color:var(--green); color:#fff; }
-  button.danger { color:var(--red); border-color:var(--red); }
   button.link { border:none; background:none; padding:2px 6px; color:var(--muted); font-size:.85rem; text-decoration:underline; }
   button:disabled { opacity:.5; }
   .group { margin-bottom:22px; }
   .group-head { display:flex; align-items:center; justify-content:space-between; border-bottom:2px solid var(--gold); margin-bottom:10px; }
   .group-head h2 { margin:0; font-family:var(--serif); font-size:1.02rem; color:var(--red); }
-  .group-actions { display:flex; align-items:center; gap:4px; }
-  .add-to-group { font-size:.78rem; padding:2px 9px; margin-bottom:4px; border-radius:99px; color:var(--green); border-color:#cfe5d6; background:#eef6f0; }
-  .add-to-group:hover { background:#e2f0e6; }
   .everyone { display:flex; align-items:center; gap:10px 18px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-left:4px solid var(--red); border-radius:12px; padding:8px 14px; margin-bottom:16px; }
   .everyone h2 { margin:0; font-family:var(--serif); font-size:1.05rem; color:var(--red); }
   .everyone ol { margin:0; padding-left:1.3em; display:flex; flex-wrap:wrap; gap:4px 26px; font-size:.92rem; }
@@ -48,28 +47,19 @@
   .people li { display:flex; align-items:center; gap:6px; padding:2px 0; font-size:.92rem; border-top:1px dashed var(--line); }
   .people .who { flex:1; }
   .people .note { color:var(--muted); font-size:.88rem; }
-  .x { border:none; background:none; color:var(--muted); font-size:1.1rem; padding:0 6px; }
   .task-top { align-items:center; }
   .task-info { min-width:0; }
   .title-row { display:flex; align-items:baseline; gap:2px; flex-wrap:wrap; }
-  .su-edit { font-size:.75rem; padding:0 4px; }
-  .title-row .edit { font-size:.75rem; padding:0 4px; }
   .task-side { display:flex; align-items:center; gap:8px; flex-shrink:0; }
-  .task-side button.green, .bar button:not(.link) { padding:4px 12px; font-size:.85rem; border-radius:8px; }
   .bar { align-items:center; gap:6px; }
   .bar button.link { font-size:.8rem; }
-  .task-side button.green:disabled { opacity:.45; }
   .task .badge { font-size:.72rem; padding:1px 8px; }
   .empty { text-align:center; color:var(--muted); padding:40px 10px; }
-  dialog { border:none; border-radius:14px; padding:0; width:min(92vw,440px); box-shadow:0 10px 40px rgba(0,0,0,.3); }
-  dialog::backdrop { background:rgba(0,0,0,.4); }
   form { padding:18px; display:grid; gap:12px; }
   form h2 { margin:0; font-family:var(--serif); color:var(--red); }
   label { display:grid; gap:4px; font-size:.9rem; color:var(--muted); }
   input, select, textarea { font:inherit; padding:9px 10px; border:1px solid #cfc5b8; border-radius:8px; width:100%; color:var(--ink); }
-  .hint { font-size:.8rem; color:var(--muted); }
   .err { color:var(--red); font-size:.9rem; min-height:1.2em; }
-  .row { display:flex; gap:8px; justify-content:flex-end; }
   main.with-side { max-width:1080px; }
   .layout { display:grid; grid-template-columns:minmax(0,1fr) 280px; gap:26px; align-items:start; }
   .side { position:sticky; top:16px; background:var(--card); border:1px solid var(--line); border-top:5px solid var(--red); border-radius:14px; padding:14px 16px 16px; }
@@ -85,11 +75,7 @@
   .side li .note { display:block; color:var(--muted); font-size:.82rem; }
   .side li .party { font-family:var(--serif); color:var(--green); }
   .side li .members { display:block; font-size:.9rem; }
-  .names { display:grid; gap:6px; }
-  .name-row { display:flex; gap:4px; align-items:center; }
-  .add-name { justify-self:start; padding-left:0; }
   .side .none { color:var(--muted); font-size:.9rem; padding:6px 0 12px; }
-  .side button.green { width:100%; }
   .details { margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--gold); }
   .details .when { margin:0 0 8px; font-size:.92rem; }
   .details .when b { display:block; color:var(--ink); }
@@ -116,8 +102,12 @@
   <h1 id="title">Buon Natale!</h1>
   <p id="subtitle">Napolitan Christmas 2026</p>
 </header>
+<section class="archive" aria-label="Archive notice">
+  <h2 id="archive-title"></h2>
+  <p id="archive-message"></p>
+  <p class="fine" id="archive-note"></p>
+</section>
 <main id="app"></main>
-<dialog id="dlg"></dialog>
 
 <script>
 // ---- Edit these to customize ----
@@ -131,7 +121,13 @@ const EVENT = {
     { icon: '🎁', text: 'Bring a $10–15 gift for white elephant' },
     { icon: '🍷', text: 'Bring drinks for your party (BYOB)' },
   ],
-  // Event details shown in the sidebar under "Who's coming".
+  // Archive message shown at the top of the page, before and after signing in
+  archive: {
+    title: 'Arrivederci al 2027!',
+    message: 'We are looking forward to the 2027 Napolitan Christmas. Details will follow.',
+    note: 'This page is now an archive of our 2026 celebration, so it can no longer be edited.',
+  },
+  // Event details shown in the sidebar above the guest list.
   date: 'Thursday, December 24, 2026',
   place: '',
   schedule: [
@@ -143,11 +139,10 @@ const EVENT = {
 };
 document.getElementById('title').textContent = EVENT.title;
 document.getElementById('subtitle').textContent = EVENT.subtitle;
+for (const k of ['title', 'message', 'note']) document.getElementById('archive-' + k).textContent = EVENT.archive[k];
 
 let state = { groups: [], tasks: [], signups: [] };
 const app = document.getElementById('app');
-const dlg = document.getElementById('dlg');
-let pollTimer = null;
 
 function h(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
@@ -179,13 +174,11 @@ async function api(path, method = 'GET', body) {
 
 // ---- Login ----
 function showLogin() {
-  clearInterval(pollTimer);
-  if (dlg.open) dlg.close();
   const err = h('div', { class: 'err' });
   const pw = h('input', { type: 'password', placeholder: 'Your answer', 'aria-label': EVENT.question || 'Family password', autocomplete: 'current-password', required: true });
   const form = h('form', { class: 'login', onsubmit: async (e) => {
     e.preventDefault(); err.textContent = '';
-    try { await api('login', 'POST', { password: pw.value }); start(); }
+    try { await api('login', 'POST', { password: pw.value }); load(); }
     catch (ex) { err.textContent = ex.message; pw.select(); }
   } }, h('h2', {}, 'Entra, famiglia!'), EVENT.question && h('p', { class: 'question' }, EVENT.question), pw, err, h('button', { class: 'primary', type: 'submit' }, 'Buon Natale — come on in'));
   app.classList.remove('with-side');
@@ -199,92 +192,8 @@ async function load() {
   catch (e) {
     if (e.message === 'auth') return;
     console.error(e);
-    if (!app.children.length) app.replaceChildren(h('div', { class: 'login', style: 'padding:18px' }, h('h2', {}, 'Mamma mia!'), h('p', {}, 'The sign-up sheet couldn\'t load:'), h('p', { class: 'err' }, e.message), h('button', { class: 'primary', onclick: () => start() }, 'Try again')));
+    if (!app.children.length) app.replaceChildren(h('div', { class: 'login', style: 'padding:18px' }, h('h2', {}, 'Mamma mia!'), h('p', {}, 'The archive couldn\'t load:'), h('p', { class: 'err' }, e.message), h('button', { class: 'primary', onclick: () => load() }, 'Try again')));
   }
-}
-async function start() {
-  await load();
-  clearInterval(pollTimer);
-  pollTimer = setInterval(() => { if (!document.hidden && !dlg.open) load(); }, 20000);
-}
-
-// ---- Generic form dialog ----
-function openForm({ title, fields, submit = 'Save', onSubmit, onDelete, deleteLabel = 'Delete' }) {
-  const err = h('div', { class: 'err' });
-  const inputs = {};
-  const els = fields.map((f) => {
-    let input;
-    if (f.type === 'select') {
-      input = h('select', {}, f.options.map((o) => h('option', { value: o.value, selected: String(o.value) === String(f.value ?? '') }, o.label)));
-    } else if (f.type === 'textarea') {
-      input = h('textarea', { rows: 2, maxlength: f.max || 300 }); input.value = f.value || '';
-    } else {
-      input = h('input', { type: f.type || 'text', maxlength: f.max || 120, min: f.min, max: f.type === 'number' ? f.maxNum : undefined, placeholder: f.placeholder || '', required: f.required });
-      input.value = f.value ?? '';
-    }
-    inputs[f.name] = input;
-    return h('label', {}, f.label, input, f.hint && h('span', { class: 'hint' }, f.hint));
-  });
-  const submitBtn = h('button', { class: 'primary', type: 'submit' }, submit);
-  const form = h('form', { onsubmit: async (e) => {
-    e.preventDefault(); err.textContent = ''; submitBtn.disabled = true;
-    const vals = Object.fromEntries(Object.entries(inputs).map(([k, el]) => [k, el.value]));
-    try { await onSubmit(vals); dlg.close(); await load(); }
-    catch (ex) { if (ex.message !== 'auth') err.textContent = ex.message; }
-    submitBtn.disabled = false;
-  } },
-    h('h2', {}, title), els, err,
-    h('div', { class: 'row' },
-      onDelete && h('button', { type: 'button', class: 'danger', onclick: async () => {
-        if (!confirm('Are you sure? This can\'t be undone.')) return;
-        try { await onDelete(); dlg.close(); await load(); } catch (ex) { err.textContent = ex.message; }
-      } }, deleteLabel),
-      h('button', { type: 'button', onclick: () => dlg.close() }, 'Cancel'),
-      submitBtn));
-  dlg.replaceChildren(form);
-  dlg.showModal();
-  const first = form.querySelector('input,select,textarea'); if (first && !first.value) first.focus();
-}
-
-const savedName = () => { try { return localStorage.getItem('party_name') || ''; } catch { return ''; } };
-const saveName = (n) => { try { localStorage.setItem('party_name', n); } catch {} };
-
-// ---- Actions ----
-function groupOptions() {
-  return [{ value: '', label: '— No group —' }, ...state.groups.map((g) => ({ value: g.id, label: g.name }))];
-}
-
-function taskDialog(task, groupId) {
-  const fields = [
-    { name: 'title', label: 'Task', required: true, value: task?.title, placeholder: 'e.g. Bring a dessert' },
-    { name: 'group_id', label: 'Group', type: 'select', options: groupOptions(), value: task ? task.group_id : groupId },
-  ];
-  fields.push(
-    { name: 'needed', label: 'How many people / items are needed?', type: 'number', min: 0, maxNum: 200, value: task?.needed ?? 0, hint: '0 = no limit' },
-    { name: 'notes', label: 'Notes (optional)', type: 'textarea', value: task?.notes },
-  );
-  openForm({
-    title: task ? 'Edit task' : 'Add a task', fields, submit: task ? 'Save' : 'Add task',
-    onSubmit: async (v) => {
-      const gid = v.group_id || null;
-      const body = { title: v.title, group_id: gid, needed: v.needed, notes: v.notes };
-      if (task) await api('tasks/' + task.id, 'PATCH', body); else await api('tasks', 'POST', body);
-    },
-    onDelete: task && (() => api('tasks/' + task.id, 'DELETE')),
-    deleteLabel: 'Delete task',
-  });
-}
-
-function groupDialog(group) {
-  openForm({
-    title: group ? 'Edit group' : 'Add a group',
-    fields: [{ name: 'name', label: 'Group name', required: true, value: group?.name, placeholder: 'e.g. Food, Drinks, Setup' }],
-    submit: group ? 'Save' : 'Add group',
-    onSubmit: (v) => group ? api('groups/' + group.id, 'PATCH', v) : api('groups', 'POST', v),
-    onDelete: group && (() => api('groups/' + group.id, 'DELETE')),
-    deleteLabel: 'Delete group',
-  });
-  if (group) dlg.querySelector('.row').insertAdjacentElement('beforebegin', h('div', { class: 'hint' }, 'Deleting a group keeps its tasks — they just move to “Other”.'));
 }
 
 // Names in a party; older RSVPs saved only a party size, so fall back to the party name.
@@ -293,71 +202,14 @@ const partySize = (p) => (p.members && p.members.length ? p.members.length : p.g
 // The party name the guest typed, or '' if they left it blank
 const partyLabel = (p) => (p.members && p.members.length && p.name && p.name !== p.members[0] ? p.name : '');
 
-function attendeeDialog(party) {
-  const err = h('div', { class: 'err' });
-  const list = h('div', { class: 'names' });
-  const addName = (value = '') => {
-    const input = h('input', { maxlength: 60, placeholder: 'Full name', 'aria-label': 'Name' });
-    input.value = value;
-    const row = h('div', { class: 'name-row' }, input,
-      h('button', { type: 'button', class: 'x', title: 'Remove', 'aria-label': 'Remove this name', onclick: () => {
-        if (list.children.length > 1) row.remove(); else input.value = '';
-      } }, '×'));
-    list.append(row);
-    return input;
-  };
-  let initial = party ? partyNames(party) : [savedName()];
-  if (party && !(party.members && party.members.length)) {
-    // older RSVP with only a count: leave blank rows to fill in the rest of the names
-    for (let i = 1; i < party.guests; i++) initial = [...initial, ''];
-  }
-  initial.forEach((n) => addName(n));
-  const partyName = h('input', { maxlength: 60, placeholder: 'e.g. The Russo family' });
-  partyName.value = party ? partyLabel(party) : '';
-  const note = h('input', { maxlength: 200, placeholder: 'e.g. arriving late, allergies' });
-  note.value = party?.note || '';
-  const submitBtn = h('button', { class: 'primary', type: 'submit' }, party ? 'Save' : 'Count us in!');
-
-  const form = h('form', { onsubmit: async (e) => {
-    e.preventDefault(); err.textContent = '';
-    const members = [...list.querySelectorAll('input')].map((i) => i.value.trim()).filter(Boolean);
-    if (!members.length) { err.textContent = 'Add at least one name.'; return; }
-    submitBtn.disabled = true;
-    const body = { name: partyName.value.trim(), members, note: note.value };
-    try {
-      if (party) await api('attendees/' + party.id, 'PATCH', body);
-      else { saveName(members[0]); await api('attendees', 'POST', body); }
-      dlg.close(); await load();
-    } catch (ex) { if (ex.message !== 'auth') err.textContent = ex.message; }
-    submitBtn.disabled = false;
-  } },
-    h('h2', {}, party ? 'Edit RSVP' : 'Ci sarò! — We\'re coming'),
-    h('label', {}, 'Everyone coming in your party', list,
-      h('button', { type: 'button', class: 'link add-name', onclick: () => addName().focus() }, '+ Add another person'),
-      h('span', { class: 'hint' }, 'One name per person, including yourself, so we know exactly who is coming.')),
-    h('label', {}, 'Party name (optional)', partyName, h('span', { class: 'hint' }, 'Groups everyone together, like a family name.')),
-    h('label', {}, 'Note (optional)', note),
-    err,
-    h('div', { class: 'row' },
-      party && h('button', { type: 'button', class: 'danger', onclick: async () => {
-        if (!confirm('Remove this whole party from the list?')) return;
-        try { await api('attendees/' + party.id, 'DELETE'); dlg.close(); await load(); } catch (ex) { err.textContent = ex.message; }
-      } }, 'Remove'),
-      h('button', { type: 'button', onclick: () => dlg.close() }, 'Cancel'),
-      submitBtn));
-  dlg.replaceChildren(form);
-  dlg.showModal();
-  const first = list.querySelector('input'); if (first && !first.value) first.focus();
-}
-
 function sidebar() {
   const parties = state.attendees || [];
   const total = parties.reduce((n, p) => n + partySize(p), 0);
   return h('aside', { class: 'side', 'aria-label': 'Event details and attendees' },
     eventDetails(),
-    h('h2', {}, 'Chi viene?'),
-    h('p', { class: 'sub' }, 'Who\'s coming'),
-    h('div', { class: 'headcount' }, h('b', {}, String(total)), h('span', {}, total === 1 ? 'person coming' : 'people coming')),
+    h('h2', {}, 'La famiglia'),
+    h('p', { class: 'sub' }, '2026 guest list'),
+    h('div', { class: 'headcount' }, h('b', {}, String(total)), h('span', {}, total === 1 ? 'person' : 'people')),
     parties.length
       ? h('ul', {}, parties.map((p) => {
           const names = partyNames(p);
@@ -367,12 +219,10 @@ function sidebar() {
             h('span', { class: 'who' },
               label ? h('b', { class: 'party' }, label) : names.join(', '),
               label && h('span', { class: 'members' }, names.join(', ')),
-              missing > 0 && h('span', { class: 'note' }, `+${missing} more (names needed)`),
-              p.note && h('span', { class: 'note' }, p.note)),
-            h('button', { class: 'link', title: 'Edit', 'aria-label': 'Edit ' + (label || names[0]), onclick: () => attendeeDialog(p) }, 'Edit'));
+              missing > 0 && h('span', { class: 'note' }, `+${missing} more`),
+              p.note && h('span', { class: 'note' }, p.note)));
         }))
-      : h('div', { class: 'none' }, 'No RSVPs yet. Be the first!'),
-    h('button', { class: 'green', onclick: () => attendeeDialog() }, '+ We\'re coming'));
+      : h('div', { class: 'none' }, 'No RSVPs.'));
 }
 
 function groupTasksBanner() {
@@ -395,56 +245,23 @@ function eventDetails() {
         h('time', {}, x.time)))));
 }
 
-function editSignupDialog(task, su, maxQty) {
-  openForm({
-    title: 'Edit sign-up: ' + task.title,
-    fields: [
-      { name: 'name', label: 'Name(s)', required: true, value: su.name, max: 60, placeholder: 'e.g. Marco & Giulia' },
-      { name: 'qty', label: 'How many?', type: 'number', min: 1, maxNum: maxQty ?? 50, value: su.qty },
-      { name: 'note', label: 'Note (optional)', max: 200, value: su.note },
-    ],
-    submit: 'Save',
-    onSubmit: (v) => api('signups/' + su.id, 'PATCH', v),
-    onDelete: () => api('signups/' + su.id, 'DELETE'),
-    deleteLabel: 'Remove sign-up',
-  });
-}
-
-function signupDialog(task, left) {
-  const fields = [
-    { name: 'name', label: 'Your name', required: true, value: savedName(), max: 60 },
-    { name: 'qty', label: 'How many?', type: 'number', min: 1, maxNum: left ?? 50, value: 1, hint: 'Signing up for more than one? Bringing two dishes, or two of you helping? Enter the number.' },
-    { name: 'note', label: 'Note (optional)', max: 200, placeholder: 'e.g. mac & cheese' },
-  ];
-  openForm({
-    title: 'Sign up: ' + task.title, fields, submit: 'Count me in!',
-    onSubmit: async (v) => { saveName(v.name.trim()); await api(`tasks/${task.id}/signups`, 'POST', v); },
-  });
-}
-
 // ---- Render ----
 function taskCard(t) {
   const people = state.signups.filter((s) => s.task_id === t.id);
   const filled = people.reduce((n, s) => n + s.qty, 0);
   const left = t.needed ? Math.max(0, t.needed - filled) : null;
   const full = t.needed > 0 && left === 0;
-  const badge = t.needed ? `${filled} / ${t.needed} filled` : filled ? `${filled} signed up` : 'open';
+  const badge = t.needed ? `${filled} / ${t.needed} filled` : filled ? `${filled} signed up` : '';
   return h('div', { class: 'task' },
     h('div', { class: 'task-top' },
       h('div', { class: 'task-info' },
-        h('div', { class: 'title-row' }, h('h3', {}, t.title), h('button', { class: 'link edit', onclick: () => taskDialog(t) }, 'Edit')),
+        h('div', { class: 'title-row' }, h('h3', {}, t.title)),
         t.notes && h('div', { class: 'notes' }, t.notes)),
       h('div', { class: 'task-side' },
-        h('span', { class: 'badge' + (full ? ' full' : '') }, full ? 'Full' : badge),
-        !full && h('button', { class: 'green', onclick: () => signupDialog(t, left) }, 'Sign up'))),
+        badge && h('span', { class: 'badge' + (full ? ' full' : '') }, full ? 'Full' : badge))),
     people.length > 0 && h('ul', { class: 'people' }, people.map((s) =>
       h('li', {},
-        h('span', { class: 'who' }, s.name, s.qty > 1 ? ` ×${s.qty}` : '', s.note && h('span', { class: 'note' }, ' — ' + s.note)),
-        h('button', { class: 'link su-edit', 'aria-label': 'Edit ' + s.name, onclick: () => editSignupDialog(t, s, t.needed ? left + s.qty : null) }, 'Edit'),
-        h('button', { class: 'x', title: 'Remove', 'aria-label': 'Remove ' + s.name, onclick: async () => {
-          if (!confirm(`Remove ${s.name} from "${t.title}"?`)) return;
-          try { await api('signups/' + s.id, 'DELETE'); await load(); } catch (e) { alert(e.message); }
-        } }, '×')))));
+        h('span', { class: 'who' }, s.name, s.qty > 1 ? ` ×${s.qty}` : '', s.note && h('span', { class: 'note' }, ' — ' + s.note))))));
 }
 
 function render() {
@@ -454,25 +271,20 @@ function render() {
 
   const sections = state.groups.map((g) =>
     h('section', { class: 'group' },
-      h('div', { class: 'group-head' }, h('h2', {}, g.name),
-        h('div', { class: 'group-actions' },
-          h('button', { class: 'add-to-group', onclick: () => taskDialog(null, g.id) }, '+ Add task to group'),
-          h('button', { class: 'link', onclick: () => groupDialog(g) }, 'Edit group'))),
-      byGroup.get(g.id).length ? byGroup.get(g.id).map(taskCard) : h('div', { class: 'notes' }, 'No tasks in this group yet.')));
+      h('div', { class: 'group-head' }, h('h2', {}, g.name)),
+      byGroup.get(g.id).length ? byGroup.get(g.id).map(taskCard) : h('div', { class: 'notes' }, 'No tasks in this group.')));
   if (other.length) sections.push(h('section', { class: 'group' }, h('div', { class: 'group-head' }, h('h2', {}, state.groups.length ? 'Other' : 'Tasks')), other.map(taskCard)));
 
   app.classList.add('with-side');
   app.replaceChildren(groupTasksBanner(), h('div', { class: 'layout' }, h('div', { class: 'tasks' },
     h('h2', { class: 'sheet-title' }, 'Sign up sheet'),
     h('div', { class: 'bar' },
-      h('button', { class: 'primary', onclick: () => taskDialog() }, '+ Add task'),
-      h('button', { onclick: () => groupDialog() }, '+ Add group'),
       h('button', { class: 'link', onclick: async () => { await api('logout', 'POST').catch(() => {}); showLogin(); } }, 'Log out')),
-    ...(sections.length ? sections : [h('div', { class: 'empty' }, 'Nothing on the table yet — add the first task! 🍝')])),
+    ...(sections.length ? sections : [h('div', { class: 'empty' }, 'Nothing was on the sign-up sheet.')])),
     sidebar()));
 }
 
-start();
+load();
 </script>
 </body>
 </html>

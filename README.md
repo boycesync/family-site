@@ -10,6 +10,10 @@ functions/api/[[path]].js  the API (login, tasks, groups, signups, attendees)
 schema.sql                 database tables
 ```
 
+## Archive
+
+The 2026 sign-up sheet is read-only. The page has no editing controls, and the API refuses every change while `ARCHIVED` is `true` in `functions/api/[[path]].js`. Guests still sign in with the family password to see it. The message about 2027 is in the `archive` entry of the page's `EVENT` block. The editing version of the page is in the Git history, for reuse in 2027.
+
 ## Deploy
 
 1. **Push to GitHub.** Put this folder's contents at the root of a new repo.
@@ -34,6 +38,5 @@ schema.sql                 database tables
 
 - The attendees table is created automatically the first time the page loads, so a database set up before the sidebar existed keeps working. `schema.sql` also includes it for new setups.
 
-- One shared password for everyone; there are no individual accounts, so anyone can edit or remove any entry. That is intentional for a family sheet.
+- One shared password for everyone; there are no individual accounts.
 - Sessions last 60 days via a secure, HttpOnly cookie.
-- The page refreshes itself every 20 seconds.
