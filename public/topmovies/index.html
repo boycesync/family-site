@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Top Movies · BoyceSync</title>
-<meta name="description" content="The Letterboxd Top 500, with our ratings and what we still have to watch.">
+<meta name="description" content="The biggest movies of each year at the box office, with our Letterboxd ratings and what we still have to watch.">
 <meta name="theme-color" content="#5c1420">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,7 +35,7 @@
   .marquee { margin-top:8px; background:var(--box); color:var(--letter); border:10px solid var(--letter); border-radius:6px; padding:0 22px; text-align:center;
     box-shadow:0 0 60px rgba(253,232,170,.28); }
   .marquee h1, .marquee p { margin:0; font-family:var(--display); font-weight:400; text-transform:uppercase; }
-  .marquee h1 { font-size:clamp(3.4rem,13vw,7rem); line-height:1; padding:12px 0 8px; border-bottom:3px solid var(--rail); letter-spacing:.02em; }
+  .marquee h1 { font-size:clamp(2.7rem,11vw,6.4rem); line-height:1; padding:12px 0 8px; border-bottom:3px solid var(--rail); letter-spacing:.02em; }
   .marquee p { font-size:clamp(1.35rem,4.6vw,2.2rem); line-height:1.15; padding:10px 0 12px; letter-spacing:.04em; }
   .marquee p b { font-weight:400; color:var(--red); }
 
@@ -64,6 +64,8 @@
   .tools { display:flex; flex-wrap:wrap; gap:10px; padding:14px 18px; align-items:end; }
   .tools label { display:grid; gap:3px; font-size:.8rem; color:var(--muted); flex:1 1 170px; min-width:0; }
   .tools input, .tools select, dialog input { width:100%; height:44px; min-width:0; padding:9px 11px; border:1px solid #b9ab93; border-radius:6px; background:#fff; color:var(--ink); font-size:1rem; }
+  .tools .check { display:flex; flex:1 1 100%; gap:9px; align-items:center; font-size:.95rem; color:var(--ink); }
+  .tools .check input { width:20px; height:20px; margin:0; accent-color:var(--red); }
   .shown { margin:0; padding:0 18px 10px; font-size:.9rem; color:var(--muted); }
   table { width:100%; border-collapse:collapse; }
   thead tr { color:var(--box); }
@@ -74,7 +76,12 @@
   .rank { width:58px; font:400 1.4rem/1 var(--display); color:var(--muted); font-variant-numeric:tabular-nums; }
   tbody th.film { text-align:left; font-weight:600; line-height:1.3; }
   .film span { font-weight:400; color:var(--muted); white-space:nowrap; }
-  .who { width:100px; }
+  .film .oscar { display:inline-block; margin-left:6px; padding:1px 7px; border:1px solid #a8882c; border-radius:4px; font-size:.78rem; font-weight:600; color:#6b5210; }
+  .film .oscar.won { background:#8a6a12; border-color:#8a6a12; color:#fff; }
+  .film .small-gross { display:none; }
+  .gross { width:120px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  td.gross { text-align:right; padding-right:20px; }
+  .who { width:124px; }
   .chip { display:inline-block; min-width:56px; padding:3px 8px; border-radius:5px; font-weight:600; font-size:.92rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .chip.seen { background:#e9e0cb; }
   .no { color:#8d8073; }
@@ -102,6 +109,9 @@
     .marquee { border-width:7px; padding:0 12px; }
     .rank { width:40px; font-size:1.2rem; }
     .who { width:64px; }
+    .gross { display:none; }
+    .film .small-gross { display:block; font-size:.88rem; }
+    .film .oscar { margin-left:0; }
     td, tbody th, thead th { padding-left:4px; padding-right:4px; }
     .chip { min-width:46px; padding:3px 5px; font-size:.85rem; }
     .tools label.search { flex-basis:100%; }
@@ -113,20 +123,22 @@
 <div class="wrap">
   <a class="home" href="/">&larr; BoyceSync</a>
   <header class="marquee">
-    <h1>Top 500 movies</h1>
-    <p id="tagline">Now showing: all of them</p>
+    <h1 id="heading">Top movies</h1>
+    <p id="tagline">Ranked by worldwide box office</p>
   </header>
   <main>
     <div id="people"></div>
     <section class="panel" aria-label="Movie list">
       <div class="tools">
+        <label>Year<select id="year"></select></label>
         <label class="search">Find a movie<input id="q" type="search" autocomplete="off"></label>
         <label>Show<select id="show"></select></label>
         <label>Sort by<select id="sort"></select></label>
+        <label class="check"><input id="oscars" type="checkbox">Best Picture nominees only</label>
       </div>
       <p class="shown" id="shown" aria-live="polite"></p>
       <table id="table"><thead></thead><tbody></tbody></table>
-      <p class="none" id="none" hidden>No movies match. Try another search or filter.</p>
+      <p class="none" id="none" hidden></p>
     </section>
     <div class="bottom">
       <p class="source" id="source"></p>
@@ -152,15 +164,29 @@ function h(tag, props = {}, ...kids) {
   return el;
 }
 
-let list = { films: [] };
+let list = { years: {} };
 let members = [];
 let signedIn = false;
 let loadError = '';
 
 const plain = (s) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const has = (m, rank) => rank in m.films;
+const has = (m, id) => id in m.films;
+function money(n) {
+  if (!n) return 'Not reported';
+  if (n >= 1e9) return `$${(n / 1e9).toFixed(2)}B`;
+  if (n >= 1e6) return `$${(n / 1e6).toFixed(n < 1e7 ? 1 : 0)}M`;
+  return `$${Math.round(n / 1e3)}K`;
+}
+
+// The selected year: its top 50, or its Best Picture nominees when that box is ticked
+function currentFilms() {
+  const year = $('year').value;
+  return (list.years[year] || [])
+    .map(([title, gross, rank, oscar]) => ({ id: `${year}|${title}`, title, gross, rank, oscar }))
+    .filter((f) => ($('oscars').checked ? f.oscar : f.rank));
+}
 const mean = (nums) => (nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null);
-const ratingsFor = (rank) => members.map((m) => m.films[rank]).filter((r) => r != null);
+const ratingsFor = (id) => members.map((m) => m.films[id]).filter((r) => r != null);
 const when = (ms) => new Date(ms).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 async function api(path, method = 'GET', body) {
@@ -200,17 +226,17 @@ function renderPeople() {
       h('button', { className: 'solid', type: 'button', onclick: openManage }, 'Add an account')));
     return;
   }
-  const total = list.films.length;
+  const films = currentFilms();
   $('people').replaceChildren(h('div', { className: 'people' }, ...members.map((m) => {
-    const seen = Object.keys(m.films).length;
-    const avg = mean(Object.values(m.films).filter((r) => r != null));
+    const seen = films.filter((f) => has(m, f.id));
+    const avg = mean(seen.map((f) => m.films[f.id]).filter((r) => r != null));
     const status = m.error
       ? `${m.error} ${m.syncedAt ? 'Showing ratings from ' + when(m.syncedAt) + '.' : 'Import an export to fill this in.'}`
       : !m.importedAt ? 'Recent diary only. Import an export for full history.' : 'Updated ' + when(m.syncedAt || m.importedAt);
     return h('section', { className: 'ticket' },
       h('h2', {}, h('a', { href: `https://letterboxd.com/${m.username}/` }, m.name)),
-      h('p', { className: 'count' }, `${seen} of ${total} seen` + (avg == null ? '' : `, ${avg.toFixed(1)} average`)),
-      h('div', { className: 'bar' }, h('i', { style: `width:${(seen / total) * 100}%` })),
+      h('p', { className: 'count' }, `${seen.length} of ${films.length} seen` + (avg == null ? '' : `, ${avg.toFixed(1)} average`)),
+      h('div', { className: 'bar' }, h('i', { style: `width:${films.length ? (seen.length / films.length) * 100 : 0}%` })),
       h('p', { className: 'status' }, status));
   })));
 }
@@ -223,7 +249,7 @@ function setOptions(select, options) {
 
 function renderOptions() {
   const show = [['all', 'All movies']];
-  const sort = [['rank', 'Letterboxd rank']];
+  const sort = [['rank', 'Box office']];
   if (members.length) {
     if (members.length > 1) show.push(['none', 'None of us have seen'], ['every', 'All of us have seen']);
     for (const m of members) show.push(['un:' + m.username, `${m.name} hasn’t seen`], ['by:' + m.username, `${m.name} has seen`]);
@@ -234,9 +260,9 @@ function renderOptions() {
   setOptions($('sort'), sort);
 }
 
-function cell(m, rank) {
-  if (!has(m, rank)) return h('td', { className: 'who no' }, h('span', { role: 'img', 'aria-label': 'Not seen' }, '–'));
-  const r = m.films[rank];
+function cell(m, id) {
+  if (!has(m, id)) return h('td', { className: 'who no' }, h('span', { role: 'img', 'aria-label': 'Not seen' }, '–'));
+  const r = m.films[id];
   if (r == null) return h('td', { className: 'who' }, h('span', { className: 'chip seen', title: 'Seen, not rated' }, 'Seen'));
   const chip = h('span', { className: 'chip', title: `${r} out of 5` }, `★ ${r}`);
   chip.style.background = `color-mix(in srgb, var(--corn) ${Math.round(15 + r * 17)}%, #fffdf6)`;
@@ -247,42 +273,50 @@ function renderTable() {
   const q = plain($('q').value.trim());
   const [mode, who] = $('show').value.split(':');
   const one = members.find((m) => m.username === who);
-  let rows = list.films.map(([title, year], i) => ({ title, year, rank: i + 1 })).filter(({ title, year, rank }) => {
-    if (q && !plain(title).includes(q) && String(year) !== q) return false;
-    if (mode === 'none') return !members.some((m) => has(m, rank));
-    if (mode === 'every') return members.every((m) => has(m, rank));
-    if (mode === 'un') return !has(one, rank);
-    if (mode === 'by') return has(one, rank);
+  let rows = currentFilms().filter(({ title, id }) => {
+    if (q && !plain(title).includes(q)) return false;
+    if (mode === 'none') return !members.some((m) => has(m, id));
+    if (mode === 'every') return members.every((m) => has(m, id));
+    if (mode === 'un') return !has(one, id);
+    if (mode === 'by') return has(one, id);
     return true;
   });
   const by = $('sort').value;
   if (by !== 'rank') {
-    const score = ({ rank }) => {
-      const r = ratingsFor(rank);
+    const score = ({ id }) => {
+      const r = ratingsFor(id);
       if (by === 'avg') return mean(r) ?? -1;
       return r.length > 1 ? Math.max(...r) - Math.min(...r) : -1;
     };
-    rows = rows.map((r) => [score(r), r]).sort((a, b) => b[0] - a[0] || a[1].rank - b[1].rank).map(([, r]) => r);
+    rows = rows.map((r) => [score(r), r]).sort((a, b) => b[0] - a[0] || b[1].gross - a[1].gross).map(([, r]) => r);
   }
   $('table').tHead.replaceChildren(h('tr', {},
     h('th', { scope: 'col', className: 'rank', style: 'color:inherit;font:inherit;font-weight:600' }, '#'),
     h('th', { scope: 'col', className: 'film' }, 'Movie'),
+    h('th', { scope: 'col', className: 'gross' }, 'Worldwide'),
     ...members.map((m) => h('th', { scope: 'col', className: 'who' }, m.name))));
-  $('table').tBodies[0].replaceChildren(...rows.map(({ title, year, rank }) => h('tr', {},
-    h('td', { className: 'rank' }, String(rank)),
-    h('th', { scope: 'row', className: 'film' }, title, year ? ' ' : null, year ? h('span', {}, String(year)) : null),
-    ...members.map((m) => cell(m, rank)))));
+  $('table').tBodies[0].replaceChildren(...rows.map(({ id, title, gross, rank, oscar }) => h('tr', {},
+    h('td', { className: 'rank' }, rank ? String(rank) : h('span', { role: 'img', 'aria-label': 'Outside the top 50', title: 'Outside the top 50' }, '–')),
+    h('th', { scope: 'row', className: 'film' }, title,
+      h('span', { className: 'small-gross' }, money(gross)),
+      oscar ? h('span', { className: 'oscar' + (oscar === 2 ? ' won' : '') }, oscar === 2 ? 'Best Picture winner' : 'Best Picture nominee') : null),
+    h('td', { className: 'gross' }, money(gross)),
+    ...members.map((m) => cell(m, id)))));
   $('table').hidden = !rows.length;
   $('none').hidden = !!rows.length;
+  $('none').textContent = $('oscars').checked && !currentFilms().length
+    ? `The Best Picture nominees for ${$('year').value} have not been announced yet.`
+    : 'No movies match. Try another search or filter.';
   $('shown').textContent = `${rows.length} ${rows.length === 1 ? 'movie' : 'movies'}`;
 }
 
 function render() {
-  const total = list.films.length;
-  const seenByAny = list.films.filter((_, i) => members.some((m) => has(m, i + 1))).length;
-  $('tagline').replaceChildren(...(members.length
-    ? [members.length > 1 ? 'Between us ' : 'Seen ', h('b', {}, String(seenByAny)), ' down ', h('b', {}, String(total - seenByAny)), ' to go']
-    : ['Now showing: all of them']));
+  const films = currentFilms();
+  const seen = films.filter((f) => members.some((m) => has(m, f.id))).length;
+  $('heading').textContent = $('oscars').checked ? `${$('year').value} Best Picture` : `Top movies of ${$('year').value}`;
+  $('tagline').replaceChildren(...(members.length && films.length
+    ? [members.length > 1 ? 'Between us ' : 'Seen ', h('b', {}, String(seen)), ' down ', h('b', {}, String(films.length - seen)), ' to go']
+    : ['Ranked by worldwide box office']));
   renderPeople();
   renderOptions();
   renderTable();
@@ -411,7 +445,7 @@ function drawManage(message = '', bad = false) {
       await api(`movies/members/${m.username}/import`, 'POST', { films });
       await loadMembers();
       const now = members.find((x) => x.username === m.username);
-      drawManage(`Imported. ${m.name} has seen ${Object.keys(now.films).length} of the ${list.films.length}.`);
+      drawManage(`Imported. ${m.name} has seen ${Object.keys(now.films).length} of the movies listed here, across all years.`);
     }));
     const remove = h('button', { className: 'quiet', type: 'button', onclick: () => {
       if (!confirm(`Remove ${m.name} and their ratings from this page?`)) return;
@@ -437,6 +471,8 @@ $('manage').addEventListener('click', openManage);
 $('q').addEventListener('input', renderTable);
 $('show').addEventListener('change', renderTable);
 $('sort').addEventListener('change', renderTable);
+$('year').addEventListener('change', render);
+$('oscars').addEventListener('change', render);
 
 (async () => {
   try {
@@ -446,7 +482,10 @@ $('sort').addEventListener('change', renderTable);
     return;
   }
   const updated = new Date(list.updated + 'T12:00').toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' });
-  $('source').replaceChildren('Ranking: ', h('a', { href: list.source }, list.name), `, as of ${updated}.`);
+  $('source').replaceChildren('Worldwide totals and nominees from ', h('a', { href: list.source }, 'Wikipedia'),
+    ' (', h('a', { href: 'https://creativecommons.org/licenses/by-sa/4.0/' }, 'CC BY-SA'), `), as of ${updated}. Some totals include re-releases.`);
+  setOptions($('year'), Object.keys(list.years).sort((x, y) => y - x).map((y) => [y, y]));
+  $('heading').textContent = `Top movies of ${$('year').value}`;
   renderOptions();
   renderTable();
   loadMembers();

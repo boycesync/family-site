@@ -20,18 +20,32 @@ let tableReady = false; // created on first use, so existing databases keep work
 const norm = (s) =>
   s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^\p{L}\p{N}]+/gu, '');
 
-const rankByTitle = new Map();
-list.films.forEach(([title, year], i) => {
-  const key = norm(title);
-  if (!rankByTitle.has(key)) rankByTitle.set(key, []);
-  rankByTitle.get(key).push({ rank: i + 1, year });
-});
+// Every listed movie, looked up by title. A movie's id is "year|title".
+const byTitle = new Map();
+const byYear = new Map();
+for (const [y, films] of Object.entries(list.years)) {
+  const year = Number(y);
+  const entries = films.map(([title]) => ({
+    id: `${y}|${title}`,
+    year,
+    key: norm(title),
+    stem: norm(title.split(':')[0]),
+    short: !title.includes(':'),
+  }));
+  byYear.set(year, entries);
+  for (const e of entries) byTitle.set(e.key, [...(byTitle.get(e.key) || []), e]);
+}
 
-// Years can differ by one between sources (festival premiere vs. release)
-function findRank(title, year) {
-  const hits = rankByTitle.get(norm(title)) || [];
-  const hit = hits.find((h) => !h.year || !year || Math.abs(h.year - year) <= 1);
-  return hit ? hit.rank : null;
+function findId(title, year) {
+  // Years can differ by one between sources (festival premiere vs. release)
+  const gap = (e) => Math.abs(e.year - year);
+  const exact = (byTitle.get(norm(title)) || []).filter((e) => gap(e) <= 1).sort((x, y) => gap(x) - gap(y))[0];
+  if (exact) return exact.id;
+  // Same year, and one source leaves off the subtitle ("F1" and "F1: The Movie")
+  const stem = norm(title.split(':')[0]);
+  const short = !title.includes(':');
+  const close = (byYear.get(year) || []).filter((e) => e.stem === stem && e.short !== short);
+  return close.length === 1 ? close[0].id : null;
 }
 
 // Films are stored as { "title|year": [title, year, rating or null] }
@@ -103,10 +117,10 @@ async function refresh(db, member) {
 
 function publicMember(m) {
   const all = mergeFilms(JSON.parse(m.imported), Object.values(JSON.parse(m.feed)));
-  const films = {}; // rank -> rating, or null when seen but not rated
+  const films = {}; // movie id -> rating, or null when seen but not rated
   for (const [title, year, rating] of Object.values(all)) {
-    const rank = findRank(title, year);
-    if (rank) films[rank] = rating ?? films[rank] ?? null;
+    const id = findId(title, year);
+    if (id) films[id] = rating ?? films[id] ?? null;
   }
   return { username: m.username, name: m.name, films, syncedAt: m.synced_at, importedAt: m.imported_at, error: m.error };
 }

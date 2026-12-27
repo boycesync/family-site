@@ -6,8 +6,8 @@ A shared sign-up sheet. Anyone with the family password can add groups and tasks
 public/index.html                         landing page (boycesync.com)
 public/napolitanchristmas2026/index.html  the sign-up sheet (boycesync.com/napolitanchristmas2026)
 public/rollingroakians/index.html         bowling league scores (boycesync.com/rollingroakians)
-public/topmovies/index.html               top movies and our Letterboxd ratings (boycesync.com/topmovies)
-public/topmovies/films.json               the ranked movie list
+public/topmovies/index.html               box office by year and our Letterboxd ratings (boycesync.com/topmovies)
+public/topmovies/films.json               the movie lists
 functions/api/movies/[[path]].js  the top movies API
 functions/api/[[path]].js  the API (login, tasks, groups, signups, attendees)
 schema.sql                 database tables
@@ -38,7 +38,7 @@ schema.sql                 database tables
 - Uses the same database and family password as the sign-up sheet. Its table is created the first time the page loads.
 - Anyone can view the page. Adding, importing or removing accounts (the **Manage accounts** button) needs the family password.
 - Ratings refresh from each person's public Letterboxd feed at most every 30 minutes, when someone opens the page. The feed only holds the latest few diary entries (10 when checked in December 2026), so import each person's Letterboxd export once for full history.
-- `films.json` is a snapshot of the Letterboxd Top 500, in rank order as `[title, year]`. To update it, replace the films and the `updated` date.
+- `films.json` holds each year's 50 highest-grossing movies worldwide plus every Best Picture nominee, as `[title, worldwide gross, rank or null, 0 | 1 nominee | 2 winner]`. It is a snapshot from Wikipedia and does not update by itself.
 
 ## Notes
 
