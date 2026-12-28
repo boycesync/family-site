@@ -8,6 +8,8 @@ public/napolitanchristmas2026/index.html  the sign-up sheet (boycesync.com/napol
 public/rollingroakians/index.html         bowling league scores (boycesync.com/rollingroakians)
 public/movies/index.html               box office by year and our Letterboxd ratings (boycesync.com/movies)
 public/movies/films.json               the movie lists
+public/home/index.html                 home maintenance tracker (boycesync.com/home)
+functions/api/home/[[path]].js  the home maintenance API
 functions/api/movies/[[path]].js  the top movies API
 functions/api/[[path]].js  the API (login, tasks, groups, signups, attendees)
 schema.sql                 database tables
@@ -45,6 +47,16 @@ The 2026 sign-up sheet is read-only. The page has no editing controls, and the A
 - `films.json` holds each year's 50 highest-grossing movies worldwide, its 50 highest in the US and Canada, and every Best Picture nominee, as `[title, worldwide gross, rank or null, 0 | 1 nominee | 2 winner, Rotten Tomatoes score or null, its page there or null, US and Canada gross or null]`. The page's year slider has a start and an end; for several years it shows the top 50 across all of them. It is a snapshot from Wikipedia (which quotes the Rotten Tomatoes scores) and does not update by itself.
 - The **Calendar** view (`/movies/#calendar`) lists every diary entry by the month it was watched, newest first. It uses the diaries in the exports plus new entries from the feed. Films marked as watched on Letterboxd without a date are not on it.
 - `data/letterboxd/` holds films, ratings and diary dates from Letterboxd exports that are built into the site. A diary row is `[title, year, date watched, rating or null, 1 if a rewatch]`.
+
+## Home maintenance
+
+- Private: it has its own password, separate from the family one that party guests know. In the Pages project → Settings → Variables and Secrets, add **`HOME_PASSWORD`** (type Secret), then redeploy. Until then the page says it isn't set up.
+- Uses the same `DB` database. Its tables (`home_tasks`, `home_log`) are created the first time someone signs in.
+- Marking a task done logs it and moves the due date on from the day it was done. History stays when a task is deleted.
+- An activity is maintenance or an improvement, and repeats, is due once, or has no date (anytime).
+- `house.js` draws the 3D house. The outside follows photos of the real house; the rooms are a stand-in layout. The floor buttons cut the model at one level and look straight down. The house number is left out on purpose, because this repository is public. `three-0.160.0.min.js` is [three.js](https://threejs.org) (MIT), with its deprecation warning removed.
+- The common tasks and room ideas are the `COMMON` list in `public/home/index.html`.
+- It isn't linked from the landing page.
 
 ## Notes
 
