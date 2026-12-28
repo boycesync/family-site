@@ -30,12 +30,15 @@
   #stage { grid-row:2; position:relative; overflow:hidden; background:radial-gradient(90% 70% at 50% 78%,#d98a63 0,#7f6a73 28%,#2c5a6b 58%,#0c2430 100%); }
   #house { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:pan-y; cursor:grab; }
   #house:active { cursor:grabbing; }
-  #stage h1 { position:absolute; top:22px; left:24px; font-size:22px; pointer-events:none; }
+  #stage h1 { position:absolute; top:22px; left:24px; font-size:22px; pointer-events:none; text-shadow:0 1px 8px #0c2430, 0 0 3px #0c2430; }
   #back { position:absolute; top:12px; right:16px; background:#0c2430d9; }
   .pin { position:absolute; left:0; top:0; min-height:32px; padding:3px 11px; border-radius:16px; font-size:14px; white-space:nowrap; background:#0c2430d9; border-color:#ffffff40; display:flex; gap:7px; align-items:center; will-change:transform; }
   .pin::after { content:''; position:absolute; inset:-6px; }
   .pin b { min-width:20px; height:20px; margin-right:-5px; padding:0 5px; border-radius:10px; background:var(--lamp); color:#1b2a30; font-size:13px; line-height:20px; text-align:center; }
   .pin.late b { background:#ff7a5a; }
+  #floors { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); display:flex; background:#0c2430e6; border:1px solid #ffffff40; border-radius:24px; padding:3px; }
+  #floors button { border:0; background:none; white-space:nowrap; padding:8px 15px; font-size:15px; }
+  #floors [aria-pressed=true] { background:var(--lamp); color:#1b2a30; }
   .focused .pin { opacity:0; pointer-events:none; }
   .nogl #pins { position:absolute; inset:70px 24px auto; display:flex; flex-wrap:wrap; gap:14px; }
   .nogl .pin { position:relative; opacity:1; pointer-events:auto; }
@@ -91,6 +94,7 @@
     body { display:block; }
     #stage { height:min(54dvh,480px); min-height:320px; }
     #stage h1 { top:16px; left:16px; font-size:19px; }
+    #floors button { padding:8px 11px; font-size:14px; }
     .pin { font-size:13px; min-height:28px; padding:1px 9px; gap:5px; }
     main { padding:20px 16px 96px; }
     .head h2 { font-size:30px; }
@@ -103,6 +107,9 @@
   <h1>Home Maintenance</h1>
   <div id="pins" role="group" aria-label="Areas of the house"></div>
   <button id="back">Look inside</button>
+  <div id="floors" role="group" aria-label="Look down on one floor" hidden>
+    <button data-floor="">Outside</button><button data-floor="up">Upstairs</button><button data-floor="main">First floor</button><button data-floor="base">Basement</button>
+  </div>
 </div>
 
 <main>
@@ -303,6 +310,9 @@
   let area = '';
   let kind = '';
   let inside = false; // the model is opened up
+  let floor = ''; // looking down on one floor
+  const FLOORS = { up: ['Upstairs', ['bedrooms', 'bathroom']], main: ['First floor', ['living', 'kitchen']], base: ['Basement', ['basement']] };
+  const inView = (a) => (area ? a === area : !floor || FLOORS[floor][1].includes(a));
   let current = null;
 
   async function load() {
@@ -319,7 +329,7 @@
   function showLogin() {
     for (const d of document.querySelectorAll('dialog[open]')) d.close();
     state = { tasks: [], log: [] };
-    if (area) { area = ''; model?.focus(''); }
+    if (area || floor) { area = floor = ''; model?.floor(''); }
     render();
     $('app').hidden = $('acts').hidden = true;
     $('login').hidden = false;
@@ -330,13 +340,14 @@
 
   function render() {
     const soon = plus(today(), 7, 'day');
-    const mine = state.tasks.filter((t) => !area || t.area === area);
+    const mine = state.tasks.filter((t) => inView(t.area));
+    const place = area ? NAMES[area] : floor && FLOORS[floor][0];
     const late = mine.filter((t) => t.next_due && t.next_due < today()).length;
     const week = mine.filter((t) => t.next_due >= today() && t.next_due <= soon).length;
     const any = mine.filter((t) => !t.next_due).length;
     const status = [late && `${late} overdue`, week && `${week} due this week`, any && `${any} to do anytime`].filter(Boolean).join(', ');
-    $('headline').textContent = area ? NAMES[area] : !state.tasks.length ? 'Nothing on the list yet' : late ? `${plural(late, 'thing')} overdue` : week ? `${week} due this week` : 'All caught up';
-    $('sub').textContent = area ? (status ? status[0].toUpperCase() + status.slice(1) : mine.length ? 'Nothing due soon' : 'Nothing on the list here yet')
+    $('headline').textContent = place || (!state.tasks.length ? 'Nothing on the list yet' : late ? `${plural(late, 'thing')} overdue` : week ? `${week} due this week` : 'All caught up');
+    $('sub').textContent = place ? (status ? status[0].toUpperCase() + status.slice(1) : mine.length ? 'Nothing due soon' : 'Nothing on the list here yet')
       : state.tasks.length ? 'Rooms with the lights on need something. Tap one to look inside.' : 'Tap a room for ideas, or pick from common tasks.';
 
     const lights = {};
@@ -345,6 +356,7 @@
       const over = due.some((t) => t.next_due < today());
       if (id !== 'house') lights[id] = due.length ? 1 : 0;
       p.classList.toggle('late', over);
+      p.hidden = !!floor && !FLOORS[floor][1].includes(id);
       p.lastChild.textContent = due.length;
       p.lastChild.hidden = !due.length;
       p.setAttribute('aria-label', `${NAMES[id]}: ${due.length ? `${due.length} due${over ? ', some overdue' : ''}` : 'nothing due'}`);
@@ -352,8 +364,10 @@
     if (area) lights[area] = 1; // looking into a room turns its lights on
     model?.light(lights);
     $('stage').classList.toggle('focused', !!area);
-    $('back').textContent = area ? 'Whole house view' : inside ? 'Close it up' : 'Look inside';
+    $('back').textContent = area ? (floor ? 'Whole floor' : 'Whole house view') : inside ? 'Close it up' : 'Look inside';
     $('back').hidden = !model;
+    $('floors').hidden = !model;
+    for (const b of $('floors').children) b.setAttribute('aria-pressed', b.dataset.floor === floor && !(inside && !floor));
     $('kind').value = kind;
     for (const v of ['todo', 'log']) $('tab-' + v).setAttribute('aria-selected', view === v);
     $('list').replaceChildren(...(view === 'todo' ? todo(soon) : history()));
@@ -369,7 +383,7 @@
 
   function todo(soon) {
     const month = plus(today(), 30, 'day');
-    const shown = state.tasks.filter((t) => (!area || t.area === area) && (!kind || t.kind === kind));
+    const shown = state.tasks.filter((t) => inView(t.area) && (!kind || t.kind === kind));
     const out = [
       ['Overdue', (d) => d && d < today()],
       ['Next 7 days', (d) => d >= today() && d <= soon],
@@ -380,7 +394,7 @@
       const rows = shown.filter((t) => test(t.next_due || ''));
       return rows.length ? [el('h3', { textContent: name, className: i ? '' : 'late' }), el('ul', { className: i ? '' : 'late' }, ...rows.map(taskRow))] : [];
     });
-    if (!out.length && state.tasks.length && !area) out.push(el('p', { className: 'empty', textContent: 'Nothing of this type yet.' }));
+    if (!out.length && state.tasks.length && !area) out.push(el('p', { className: 'empty', textContent: floor ? 'Nothing here yet. Tap a room for ideas.' : 'Nothing of this type yet.' }));
     if (area) {
       const have = new Set(state.tasks.map((t) => t.title.toLowerCase()));
       const ideas = COMMON.filter((c) => c[1] === area && (!kind || kind === (c[7] ? 'improvement' : 'maintenance')) && !have.has(c[0].toLowerCase()));
@@ -400,7 +414,7 @@
     el('button', { textContent: 'Done', ariaLabel: `Mark done: ${t.title}`, onclick: () => openDone(t) }));
 
   function history() {
-    const shown = state.log.filter((l) => (!area || l.area === area) && (!kind || l.kind === kind));
+    const shown = state.log.filter((l) => inView(l.area) && (!kind || l.kind === kind));
     if (!shown.length) return [el('p', { className: 'empty', textContent: 'Finished tasks show up here, with who did them and what they cost.' })];
     return [...new Set(shown.map((l) => l.done_on.slice(0, 4)))].flatMap((y) => {
       const rows = shown.filter((l) => l.done_on.startsWith(y));
@@ -544,8 +558,9 @@
   $('kind').onchange = () => { kind = $('kind').value; render(); };
   $('back').onclick = () => {
     if (area) pick('');
-    else { inside = !inside; model.open(inside); render(); }
+    else { inside = !inside; floor = ''; model.open(inside); render(); }
   };
+  for (const b of $('floors').children) b.onclick = () => { floor = b.dataset.floor; area = ''; inside = false; model.floor(floor); render(); };
   for (const v of ['todo', 'log']) $('tab-' + v).onclick = () => { view = v; render(); };
   for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close();
   // Pick up changes made on another phone, and a new day, when the page comes back into view

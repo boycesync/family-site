@@ -1,6 +1,6 @@
 // The 3D house on the home maintenance page. The outside is modelled on photos of the real house;
 // the rooms inside are a stand-in layout until there are photos of them.
-// createHouse(canvas, { onPick, onMove }) returns { focus(area), open(yes), light(states), project(area) }.
+// createHouse(canvas, { onPick, onMove }) returns { focus(area), open(yes), floor(id), light(states), project(area) }.
 // To change the house, edit the parts between "Yard" and "Movement". Units are roughly metres:
 // the front door faces +z, the first floor is y = 0 and the lawn is y = -0.45.
 window.createHouse = (canvas, { onPick, onMove }) => {
@@ -10,6 +10,7 @@ window.createHouse = (canvas, { onPick, onMove }) => {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false; // redrawn only while something moves
   renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.localClippingEnabled = true;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.3;
   const scene = new T.Scene();
@@ -71,12 +72,21 @@ window.createHouse = (canvas, { onPick, onMove }) => {
     }
   }
 
+  // Everything above this height is cut away, to look down into one floor
+  const cut = new T.Plane(new T.Vector3(0, -1, 0), 100);
+  // Where each floor is cut, the height to look at, and its rooms from left to right with the wall between them
+  const FLOORS = {
+    up: { cut: 4, y: 2.6, rooms: ['bedrooms', 'bathroom'], split: 1 },
+    main: { cut: 2.05, y: 0.1, rooms: ['living', 'kitchen'], split: 0.4 },
+    base: { cut: -0.62, y: -2.2, rooms: ['basement'], split: 9 },
+  };
+
   // ---- Building blocks ----
   // Each area keeps its own materials, so its lights can go on and off separately.
   // Pieces go into the fixed house, or into a part that moves away when the house opens.
   const areas = {};
   const parts = {};
-  for (const id of ['fixed', 'lid', 'lawn', 'door']) scene.add((parts[id] = new T.Group()));
+  for (const id of ['fixed', 'lid', 'lawn', 'door', 'up', 'main', 'base']) scene.add((parts[id] = new T.Group()));
   let here = null, into = parts.fixed;
   function area(id, center, size, lamp) {
     here = areas[id] ??= { id, mats: {}, on: 0, want: 0 };
@@ -91,7 +101,8 @@ window.createHouse = (canvas, { onPick, onMove }) => {
   function mat(look, glow = 0) {
     const [color, map] = look.split(' ');
     return (here.mats[look + glow] ??= Object.assign(
-      new T.MeshStandardMaterial({ color, map: PATTERNS[map] || null, roughness: 0.88, emissive: color, emissiveIntensity: 0 }), { userData: { glow, map } }));
+      new T.MeshStandardMaterial({ color, map: PATTERNS[map] || null, roughness: 0.88, emissive: color, emissiveIntensity: 0,
+        side: T.DoubleSide, shadowSide: T.BackSide, clippingPlanes: [cut], clipShadows: true }), { userData: { glow, map } }));
   }
   function put(geo, look, x, y, z, glow) {
     const m = new T.Mesh(geo, mat(look, glow));
@@ -431,7 +442,8 @@ window.createHouse = (canvas, { onPick, onMove }) => {
   for (const s of [-1, 1]) {
     const x = s * 2.5;
     area(s < 0 ? 'bedrooms' : 'bathroom');
-    slab(lap, [[-0.68, 0], [0.68, 0], [0.68, 1.5], [0, 2.1], [-0.68, 1.5]], 2, x, 3.32, 0.8);
+    slab(lap, [[-0.68, 0], [0.68, 0], [0.68, 1.5], [0, 2.1], [-0.68, 1.5]], 0.1, x, 3.32, 2.7);
+    for (const k of [-1, 1]) slab(lap, [[2.8, 3.32], [2.8, 4.84], [1.7, 4.84]], 0.08, x + k * 0.64 - 0.04, 0, 0, true);
     sash(x, 3.62, 2.82, 0.68, 1.12);
     area('roof');
     for (const k of [-1, 1]) {
@@ -447,6 +459,23 @@ window.createHouse = (canvas, { onPick, onMove }) => {
   box('#b7aa98', -0.7, 6.85, -0.3, 0.98, 0.1, 0.72);
   tube('#c8cdcf', -0.7, 6.95, -0.3, 0.14, 0.22);
   tube('#dfe3e4', -0.7, 7.2, -0.3, 0.23, 0.06);
+
+  // The tops of the cut walls, one set per floor, like the dark walls of a floor plan
+  for (const [id, f] of Object.entries(FLOORS)) {
+    into = parts[id];
+    const front = id === 'up' ? 2.42 : 3.36; // upstairs is cut where the front roof slopes in
+    const cap = (x1, z1, x2, z2) => box('#1c2a31', (x1 + x2) / 2, f.cut - 0.042, (z1 + z2) / 2, x2 - x1 + 0.2, 0.04, z2 - z1 + 0.2);
+    cap(-4.4, -2.04, 4.4, -2.04);
+    cap(-4.4, -2.04, -4.4, front);
+    cap(4.4, -2.04, 4.4, front);
+    if (f.split < 4) cap(f.split, -2.04, f.split, front);
+    if (id !== 'up') cap(-4.4, front, 4.4, front);
+    else {
+      for (const [a, b] of [[-4.4, -3.14], [-1.86, 1.86], [3.14, 4.4]]) cap(a, front, b, front);
+      for (const x of [-2.5, 2.5]) { cap(x - 0.64, 2.76, x + 0.64, 2.76); for (const k of [-1, 1]) cap(x + k * 0.64, front, x + k * 0.64, 2.76); }
+    }
+  }
+  into = parts.fixed;
 
   // ---- Movement ----
   // Chimney smoke
@@ -466,17 +495,24 @@ window.createHouse = (canvas, { onPick, onMove }) => {
 
   // ---- Camera ----
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const now = { x: -1, y: 3, z: 0, r: 46, yaw: -1.3, pitch: 0.6, open: 0, door: 0 };
+  const now = { x: -1, y: 3, z: 0, r: 46, yaw: -1.3, pitch: 0.6, open: 0, door: 0, cut: 9 };
   const goal = { ...now };
   const INSIDE = ['living', 'kitchen', 'bedrooms', 'bathroom', 'basement'];
-  let focused = '', opened = false, w = 1, h = 1, zoom = 1, clock = 0;
+  let focused = '', opened = false, level = null, w = 1, h = 1, zoom = 1, clock = 0;
   function aim() {
     const a = areas[focused];
     const half = Math.tan((camera.fov * Math.PI) / 360);
     const [x, y, z, across, tall, back] = a ? [a.center.x, a.center.y, a.center.z, a.size + 0.8, a.size * 0.8 + 0.8, INSIDE.includes(focused) ? 3.6 : 0]
-      : opened ? [0, 1.8, 1, 10.4, 9.6, 2] : [-1.6, 1.9, 0, 15.6, 11.5, 3]; // what has to fit
+      : level ? [0, level.y, 0.66, 10, 7.4, 0] : opened ? [0, 1.8, 1, 10.4, 9.6, 2] : [-1.6, 1.9, 0, 15.6, 11.5, 3]; // what has to fit
+    goal.cut = level ? level.cut : 9;
+    if (level && a) { // one room of a floor, still from above
+      const { split, rooms } = level;
+      const [x1, x2] = rooms.length === 1 ? [-4.4, 4.4] : focused === rooms[0] ? [-4.4, split] : [split, 4.4];
+      Object.assign(goal, { x: (x1 + x2) / 2, y: level.y, z: 0.66, r: Math.max((x2 - x1 + 0.9) / (2 * half * (w / h)), 6.6 / (2 * half)) * zoom, open: 0, door: 0 });
+      return;
+    }
     Object.assign(goal, { x, y, z, r: Math.max(across / (2 * half * (w / h)), tall / (2 * half)) * zoom + back });
-    goal.open = opened || INSIDE.includes(focused) ? 1 : 0;
+    goal.open = level ? 0 : opened || INSIDE.includes(focused) ? 1 : 0;
     goal.door = focused === 'garage' ? 1 : 0;
   }
   // [yaw, pitch] to look from
@@ -493,9 +529,20 @@ window.createHouse = (canvas, { onPick, onMove }) => {
     focused = id;
     zoom = 1;
     if (!id || !INSIDE.includes(id)) opened = false;
+    if (level) return look(ABOVE);
     look(VIEWS[id] || [0.12, 0.17]);
   }
+  const ABOVE = [0, 1.5];
+  // Looks down on one floor: 'up', 'main' or 'base', or '' for the whole house again
+  function floor(id) {
+    level = FLOORS[id] || null;
+    opened = false;
+    focused = '';
+    zoom = 1;
+    look(level ? ABOVE : VIEWS['']);
+  }
   function open(yes) {
+    level = null;
     opened = yes;
     look(yes ? [0.1, 0.12] : VIEWS['']);
   }
@@ -533,7 +580,7 @@ window.createHouse = (canvas, { onPick, onMove }) => {
     if (moved < 6) return;
     goal.yaw -= dx * 0.006;
     if (goal.open) goal.yaw = Math.min(0.9, Math.max(-0.9, goal.yaw)); // inside is only built to be seen from the front
-    goal.pitch = Math.min(1.1, Math.max(0.03, goal.pitch + dy * 0.005));
+    goal.pitch = Math.min(level ? 1.5 : 1.1, Math.max(level ? 0.7 : 0.03, goal.pitch + dy * 0.005));
   });
   const ray = new T.Raycaster();
   canvas.addEventListener('pointerup', (e) => {
@@ -541,11 +588,15 @@ window.createHouse = (canvas, { onPick, onMove }) => {
     if (moved >= 6) return;
     const b = canvas.getBoundingClientRect();
     ray.setFromCamera(new T.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2), camera);
-    const hit = ray.intersectObjects(Object.values(parts).filter((p) => p.visible), true)[0];
+    const hit = ray.intersectObjects(Object.values(parts).filter((p) => p.visible), true).find((x) => x.point.y < cut.constant);
     onPick(hit ? roomAt(hit) : '');
   });
   // The walls belong to the whole house, so a tap on them picks the room behind
   function roomAt({ object, point }) {
+    if (level) {
+      if (Math.abs(point.x) > 4.6 || point.z < -2.3 || point.z > 3.6) return '';
+      return level.rooms[point.x < level.split ? 0 : 1];
+    }
     const id = object.userData.area;
     if (id !== 'house') return id;
     return point.y < 0 ? 'basement' : point.y < 2.45 ? (point.x < 0.4 ? 'living' : 'kitchen') : point.x < 1 ? 'bedrooms' : 'bathroom';
@@ -570,7 +621,9 @@ window.createHouse = (canvas, { onPick, onMove }) => {
     parts.lawn.position.y = -now.open * 14;
     parts.door.position.y = now.door * 9;
     for (const [id, k] of [['lid', now.open], ['lawn', now.open], ['door', now.door]]) parts[id].visible = k < 0.985;
-    const moving = Math.abs(goal.open - now.open) + Math.abs(goal.door - now.door) > 0.002;
+    const moving = Math.abs(goal.open - now.open) + Math.abs(goal.door - now.door) + Math.abs(goal.cut - now.cut) > 0.002;
+    cut.constant = now.cut > 8.9 ? 100 : now.cut;
+    for (const [id, f] of Object.entries(FLOORS)) parts[id].visible = level === f && Math.abs(now.cut - f.cut) < 0.03;
     if (moving || !settled) renderer.shadowMap.needsUpdate = true;
     settled = !moving;
     const yaw = now.yaw + (fingers.size ? 0 : Math.sin(clock * 0.35) * 0.035);
@@ -582,6 +635,7 @@ window.createHouse = (canvas, { onPick, onMove }) => {
       if (a.lamp) a.lamp.intensity = a.on * 5;
     }
     for (const p of puffs) {
+      p.visible = now.cut > 8.9;
       const s = (p.userData.t + clock * 0.12) % 1;
       p.position.set(-0.7 + Math.sin(s * 5) * 0.15 + s * 0.7, 7.3 + s * 1.9, -0.3);
       p.scale.setScalar(0.5 + s * 1.5);
@@ -595,15 +649,17 @@ window.createHouse = (canvas, { onPick, onMove }) => {
   // Where each area's label floats
   const PINS = { house: [0, 7.9, 0.5], roof: [0, 5, 2], bedrooms: [-2.5, 3.5, 3.2], bathroom: [2.5, 3.5, 3.2], living: [-2.6, 0.55, 3.6], kitchen: [2.5, 0.55, 3.6], basement: [-1.7, -0.75, 4.2], garage: [-7, 3.1, -5.6], yard: [-4.5, -0.4, 8.4] };
   const PINS_OPEN = { ...PINS, roof: [0, 6, 0.5], garage: [-7, 1.4, 2], yard: [5.9, 0.1, 3] };
+  const PINS_ABOVE = { bedrooms: [-1.6, 2.6, 1.5], bathroom: [2.6, 2.6, 1.7], living: [-2, 0.1, 2.2], kitchen: [2.4, 0.1, 2.2], basement: [0, -2.2, 2] };
   const v = new T.Vector3();
   return {
     focus,
     open,
+    floor,
     // { area: 0 dark | 1 lights on }
     light(states) { for (const [id, a] of Object.entries(areas)) a.want = states[id] || 0; areas.house.want = Object.values(states).some(Boolean) ? 1 : 0; },
     // Where an area's label goes, in pixels from the top left of the canvas
     project(id) {
-      v.set(...(goal.open ? PINS_OPEN : PINS)[id]);
+      v.set(...((level && PINS_ABOVE[id]) || (goal.open ? PINS_OPEN : PINS)[id]));
       v.project(camera);
       return [((v.x + 1) / 2) * w, ((1 - v.y) / 2) * h];
     },

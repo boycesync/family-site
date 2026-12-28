@@ -54,7 +54,7 @@ The 2026 sign-up sheet is read-only. The page has no editing controls, and the A
 - Uses the same `DB` database. Its tables (`home_tasks`, `home_log`) are created the first time someone signs in.
 - Marking a task done logs it and moves the due date on from the day it was done. History stays when a task is deleted.
 - An activity is maintenance or an improvement, and repeats, is due once, or has no date (anytime).
-- `house.js` draws the 3D house. The outside follows photos of the real house; the rooms are a stand-in layout. The house number is left out on purpose, because this repository is public. `three-0.160.0.min.js` is [three.js](https://threejs.org) (MIT), with its deprecation warning removed.
+- `house.js` draws the 3D house. The outside follows photos of the real house; the rooms are a stand-in layout. The floor buttons cut the model at one level and look straight down. The house number is left out on purpose, because this repository is public. `three-0.160.0.min.js` is [three.js](https://threejs.org) (MIT), with its deprecation warning removed.
 - The common tasks and room ideas are the `COMMON` list in `public/home/index.html`.
 - It isn't linked from the landing page.
 
