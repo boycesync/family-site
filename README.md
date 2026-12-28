@@ -53,7 +53,9 @@ The 2026 sign-up sheet is read-only. The page has no editing controls, and the A
 - Private: it has its own password, separate from the family one that party guests know. In the Pages project → Settings → Variables and Secrets, add **`HOME_PASSWORD`** (type Secret), then redeploy. Until then the page says it isn't set up.
 - Uses the same `DB` database. Its tables (`home_tasks`, `home_log`) are created the first time someone signs in.
 - Marking a task done logs it and moves the due date on from the day it was done. History stays when a task is deleted.
-- The common tasks are the `COMMON` list in `public/home/index.html`.
+- An activity is maintenance or an improvement, and repeats, is due once, or has no date (anytime).
+- `house.js` draws the 3D house. The outside follows photos of the real house; the rooms are a stand-in layout. The house number is left out on purpose, because this repository is public. `three-0.160.0.min.js` is [three.js](https://threejs.org) (MIT), with its deprecation warning removed.
+- The common tasks and room ideas are the `COMMON` list in `public/home/index.html`.
 - It isn't linked from the landing page.
 
 ## Notes

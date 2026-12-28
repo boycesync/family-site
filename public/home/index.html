@@ -3,80 +3,75 @@
 <head>
 <meta charset="utf-8">
 <title>Home Maintenance</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#22315c">
+<meta name="theme-color" content="#0c2430">
 <meta name="apple-mobile-web-app-title" content="Home">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600&family=Zilla+Slab:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme:light dark; --bg:light-dark(#fff,#151a26); --ink:light-dark(#1b2338,#edeff6); --soft:light-dark(#586078,#a9b1c8); --line:light-dark(#dcdfe8,#303850);
-    --field:light-dark(#fff,#1e2536); --red:light-dark(#b3321f,#ff9a82); --btn:light-dark(#22315c,#ffd27a); --btnink:light-dark(#fff,#1b2338); --lamp:#ffd27a; --night:#22315c; }
+  :root { color-scheme:dark; --bg:#0c2430; --ink:#f3f0e6; --soft:#a5bfc6; --line:#28475280; --field:#153440; --red:#ff9479; --lamp:#ffcf87; }
   * { box-sizing:border-box; min-width:0; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 "Work Sans",system-ui,sans-serif; overflow-x:clip; }
-  h1,h2,h3 { font-family:"Zilla Slab",Rockwell,Georgia,serif; line-height:1.1; margin:0; }
+  html,body { height:100%; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 Outfit,system-ui,sans-serif; }
+  h1,h2,h3 { line-height:1.1; margin:0; font-weight:600; }
   [hidden] { display:none !important; }
-  .wrap { max-width:1120px; margin:auto; padding-inline:max(16px,4vw,env(safe-area-inset-left)); }
   button,input,select,textarea { font:inherit; color:inherit; }
-  button { min-height:44px; padding:8px 16px; border-radius:8px; border:1px solid var(--line); background:var(--field); font-weight:600; cursor:pointer; }
-  button.main { background:var(--btn); border-color:var(--btn); color:var(--btnink); }
-  button.plain { border-color:transparent; background:none; text-decoration:underline; text-underline-offset:3px; }
+  button { min-height:44px; padding:8px 16px; border-radius:22px; border:1px solid #47707c; background:var(--field); font-weight:500; cursor:pointer; }
+  button.main { background:var(--lamp); border-color:var(--lamp); color:#1b2a30; }
+  button.plain { border-color:transparent; background:none; text-decoration:underline; text-underline-offset:3px; padding-inline:0; }
   button.danger { color:var(--red); }
   button:disabled { opacity:.55; cursor:default; }
-  :focus-visible { outline:3px solid #e07a3f; outline-offset:2px; }
+  :focus-visible { outline:3px solid #ff9d5c; outline-offset:2px; }
 
-  /* The house at dusk */
-  .hero { background:linear-gradient(#22315c,#5b4a7c 58%,#d9825b 100%); color:#fff; overflow:clip; }
-  .hero .wrap { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:24px; padding-top:28px; }
-  .hero h1 { font-size:20px; font-weight:600; }
-  .hero h2 { font-size:clamp(32px,4.6vw,50px); margin:36px 0 12px; }
-  .hero p { margin:0 0 20px; max-width:34ch; }
-  .hero .main { background:var(--lamp); border-color:var(--lamp); color:#1b2338; }
-  .hero .ghost { background:none; border-color:#ffffff99; color:#fff; }
-  .acts { display:flex; flex-wrap:wrap; gap:10px; }
-  .copy { position:relative; z-index:1; }
-  #house { display:block; width:100%; overflow:visible; }
-  .room { cursor:pointer; outline:none; }
-  .room .wall { fill:#46527a; stroke:#1b2338; stroke-width:5; stroke-linejoin:round; }
-  .room.lit .wall { fill:var(--lamp); }
-  .room .things { fill:#2c3763; }
-  .room.lit .things { fill:#a8623c; }
-  .room text { font:600 18px "Work Sans",system-ui,sans-serif; fill:#fff; }
-  .room.lit text { fill:#1b2338; }
-  .room .badge { fill:#1b2338; }
-  .room.late .badge { fill:#b3321f; }
-  .room .n { fill:#fff !important; text-anchor:middle; }
-  .room.on .wall, .room:focus-visible .wall { stroke:#fff; stroke-width:7; }
+  /* The model, with the panel beside it (below it on a phone) */
+  body { display:grid; grid-template-columns:minmax(0,1fr) clamp(360px,34vw,460px); grid-template-rows:auto minmax(0,1fr); }
+  #stage { grid-row:2; position:relative; overflow:hidden; background:radial-gradient(90% 70% at 50% 78%,#d98a63 0,#7f6a73 28%,#2c5a6b 58%,#0c2430 100%); }
+  #house { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:pan-y; cursor:grab; }
+  #house:active { cursor:grabbing; }
+  #stage h1 { position:absolute; top:22px; left:24px; font-size:22px; pointer-events:none; }
+  #back { position:absolute; top:12px; right:16px; background:#0c2430d9; }
+  .pin { position:absolute; left:0; top:0; min-height:32px; padding:3px 11px; border-radius:16px; font-size:14px; white-space:nowrap; background:#0c2430d9; border-color:#ffffff40; display:flex; gap:7px; align-items:center; will-change:transform; }
+  .pin::after { content:''; position:absolute; inset:-6px; }
+  .pin b { min-width:20px; height:20px; margin-right:-5px; padding:0 5px; border-radius:10px; background:var(--lamp); color:#1b2a30; font-size:13px; line-height:20px; text-align:center; }
+  .pin.late b { background:#ff7a5a; }
+  .focused .pin { opacity:0; pointer-events:none; }
+  .nogl #pins { position:absolute; inset:70px 24px auto; display:flex; flex-wrap:wrap; gap:14px; }
+  .nogl .pin { position:relative; opacity:1; pointer-events:auto; }
+  main { grid-row:2; overflow:auto; padding:24px max(24px,env(safe-area-inset-right)) 96px 24px; }
+  .head h2 { font-size:34px; }
+  .head p { margin:6px 0 0; color:var(--soft); }
+  .acts { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
 
   /* Lists */
-  .bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; padding-block:24px 8px; }
-  .tabs { display:flex; gap:20px; }
+  .bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 16px; margin-top:20px; }
+  .tabs { display:flex; gap:18px; }
   .tabs button { border:0; background:none; border-bottom:3px solid transparent; border-radius:0; padding:8px 0; color:var(--soft); }
-  .tabs [aria-selected=true] { color:var(--ink); border-color:#e07a3f; }
-  .bar .who { margin-left:auto; }
+  .tabs [aria-selected=true] { color:var(--ink); border-color:var(--lamp); }
   .bar select { width:auto; }
-  section h3 { font-size:24px; margin:28px 0 6px; }
+  section h3 { font-size:20px; margin:26px 0 6px; }
   section h3.late { color:var(--red); }
   ul { list-style:none; margin:0; padding:0; }
-  li { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:4px 20px; align-items:center; padding:12px 0; border-top:1px solid var(--line); }
-  li .open { all:unset; cursor:pointer; font-weight:600; font-size:17px; overflow-wrap:anywhere; }
+  li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 14px; align-items:center; padding:12px 0; border-top:1px solid var(--line); }
+  li .open { all:unset; cursor:pointer; font-weight:500; font-size:17px; overflow-wrap:anywhere; }
   li .open:hover { text-decoration:underline; text-underline-offset:3px; }
-  li .open:focus-visible { outline:3px solid #e07a3f; outline-offset:2px; }
+  li .open:focus-visible { outline:3px solid #ff9d5c; outline-offset:2px; }
   li small { display:block; font-size:14px; color:var(--soft); overflow-wrap:anywhere; }
-  li .when { text-align:right; font-variant-numeric:tabular-nums; }
+  li .when { font-size:15px; font-variant-numeric:tabular-nums; }
+  li .when b { font-weight:500; }
+  li .when small { display:inline; }
   .late .when b { color:var(--red); }
-  .empty { padding:40px 0; max-width:52ch; }
-  .empty h3 { margin-top:0; }
-  main { padding-bottom:96px; }
+  .tag { color:var(--lamp); }
+  .empty { padding:24px 0 8px; margin:0; }
 
   /* Forms */
   dialog { width:min(560px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow:auto; border:0; border-radius:14px; padding:24px; background:var(--bg); color:var(--ink); box-shadow:0 20px 60px #0008; }
-  dialog::backdrop { background:#10162bb0; }
+  dialog::backdrop { background:#06161eb8; }
   dialog h2, #login h2 { font-size:28px; margin-bottom:12px; }
   label { display:block; font-weight:500; margin-top:14px; }
   label small { font-weight:400; color:var(--soft); }
-  input,select,textarea { width:100%; min-height:44px; padding:9px 12px; margin-top:4px; border:1px solid light-dark(#8d94a8,#5d6782); border-radius:8px; background:var(--field); font-size:16px; }
+  input,select,textarea { width:100%; min-height:44px; padding:9px 12px; margin-top:4px; border:1px solid #47707c; border-radius:8px; background:var(--field); font-size:16px; }
   textarea { min-height:84px; resize:vertical; }
   .two { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; align-items:end; }
   .foot { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
@@ -84,44 +79,41 @@
   .err { color:var(--red); font-weight:500; margin:12px 0 0; }
   .err:empty { display:none; }
   .pick { display:grid; grid-template-columns:24px 1fr; gap:12px; align-items:start; padding:9px 0; margin:0; border-top:1px solid var(--line); cursor:pointer; }
-  .pick input { width:22px; min-height:22px; height:22px; margin:1px 0 0; accent-color:#c05a2b; }
+  .pick input { width:22px; min-height:22px; height:22px; margin:1px 0 0; accent-color:#ffcf87; }
   .pick small { display:block; }
   #login { max-width:400px; padding-block:48px; }
   #toast { position:fixed; z-index:5; left:50%; bottom:max(20px,env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; align-items:center; gap:12px; width:max-content; max-width:calc(100vw - 32px);
-    background:#1b2338; color:#fff; border:1px solid #5d6782; border-radius:10px; padding:8px 8px 8px 16px; }
-  #toast button { background:none; border:0; color:var(--lamp); }
+    background:#f3f0e6; color:#12303c; border:0; border-radius:14px; padding:8px 8px 8px 16px; }
+  #toast button { background:none; border:0; color:inherit; text-decoration:underline; }
 
-  @media (max-width:760px) {
-    .hero .wrap { grid-template-columns:minmax(0,1fr); gap:20px; padding-top:16px; }
-    .hero h2 { margin:16px 0 8px; }
-    .room text { font-size:24px; }
-    .bar { gap:8px 14px; }
-    .bar select { flex:1; }
-    .bar .plain { padding-inline:0; }
-    li { grid-template-columns:minmax(0,1fr) auto; }
-    li .when { grid-row:2; grid-column:1; text-align:left; }
-    li .when small { display:inline; }
-    li > button:last-child { grid-column:2; grid-row:1 / span 2; }
+  @media (max-width:820px) {
+    html,body { height:auto; }
+    body { display:block; }
+    #stage { height:min(54dvh,480px); min-height:320px; }
+    #stage h1 { top:16px; left:16px; font-size:19px; }
+    .pin { font-size:13px; min-height:28px; padding:1px 9px; gap:5px; }
+    main { padding:20px 16px 96px; }
+    .head h2 { font-size:30px; }
   }
 </style>
 </head>
 <body>
-<header class="hero">
-  <div class="wrap">
-    <div class="copy">
-      <h1>Home Maintenance</h1>
-      <h2 id="headline">Loading…</h2>
-      <p id="sub"></p>
-      <div class="acts" id="acts" hidden>
-        <button class="main" id="add">Add a task</button>
-        <button class="ghost" id="ideas">Pick from common tasks</button>
-      </div>
-    </div>
-    <svg id="house" viewBox="0 0 640 440" role="group" aria-label="House, by area"></svg>
-  </div>
-</header>
+<div id="stage">
+  <canvas id="house" aria-hidden="true"></canvas>
+  <h1>Home Maintenance</h1>
+  <div id="pins" role="group" aria-label="Areas of the house"></div>
+  <button id="back">Look inside</button>
+</div>
 
-<main class="wrap">
+<main>
+  <div class="head">
+    <h2 id="headline">Loading…</h2>
+    <p id="sub"></p>
+    <div class="acts" id="acts" hidden>
+      <button class="main" id="add">Add</button>
+      <button id="ideas">Common tasks</button>
+    </div>
+  </div>
   <form id="login" hidden>
     <h2>Sign in</h2>
     <label for="pw">House password</label>
@@ -136,23 +128,27 @@
         <button role="tab" id="tab-todo" aria-controls="list">To do</button>
         <button role="tab" id="tab-log" aria-controls="list">History</button>
       </div>
-      <select id="area" aria-label="Show area"></select>
-      <button class="plain who" id="out">Sign out</button>
+      <select id="kind" aria-label="Show"><option value="">Everything</option><option value="maintenance">Maintenance</option><option value="improvement">Improvements</option></select>
     </div>
     <section id="list" role="tabpanel"></section>
+    <button class="plain" id="out" style="margin-top:32px">Sign out</button>
   </div>
 </main>
 
 <dialog id="edit" aria-labelledby="edit-h">
   <form>
     <h2 id="edit-h"></h2>
-    <label for="e-title">Task</label><input id="e-title" maxlength="120" required>
+    <label for="e-title">What</label><input id="e-title" maxlength="120" required>
     <div class="two">
       <div><label for="e-area">Area</label><select id="e-area"></select></div>
-      <div><label for="e-due">Next due</label><input id="e-due" type="date" required></div>
-      <div><label for="e-n">Repeat every <small>(blank for one time)</small></label><input id="e-n" type="number" inputmode="numeric" min="1" max="999" step="1"></div>
-      <div><label for="e-unit">Unit</label><select id="e-unit"><option value="day">days</option><option value="week">weeks</option><option value="month">months</option><option value="year">years</option></select></div>
+      <div><label for="e-kind">Type</label><select id="e-kind"><option value="maintenance">Maintenance</option><option value="improvement">Improvement</option></select></div>
     </div>
+    <label for="e-when">When</label><select id="e-when"><option value="repeat">Repeats on a schedule</option><option value="once">Once, by a date</option><option value="any">Anytime, no date</option></select>
+    <div class="two" id="e-rep">
+      <div><label for="e-n">Every</label><input id="e-n" type="number" inputmode="numeric" min="1" max="999" step="1"></div>
+      <div><label for="e-unit" >Unit</label><select id="e-unit"><option value="day">days</option><option value="week">weeks</option><option value="month">months</option><option value="year">years</option></select></div>
+    </div>
+    <div id="e-datebox"><label for="e-due">Next due</label><input id="e-due" type="date"></div>
     <label for="e-sup">What you need <small>(sizes, parts, tools)</small></label><input id="e-sup" maxlength="200">
     <label for="e-notes">Notes</label><textarea id="e-notes" maxlength="1000"></textarea>
     <p class="err" role="alert"></p>
@@ -170,6 +166,7 @@
       <div><label for="d-cost">Cost in $</label><input id="d-cost" placeholder="Optional" type="number" inputmode="decimal" min="0" max="10000000" step="0.01"></div>
     </div>
     <label for="d-note">Note</label><input id="d-note" placeholder="Optional" maxlength="500">
+    <label class="pick" id="d-keepbox" style="border:0;margin-top:14px"><input type="checkbox" id="d-keep"><span>Keep it on the list to do again</span></label>
     <p class="err" role="alert"></p>
     <div class="foot"><button class="main">Mark done</button><button type="button" data-close>Cancel</button></div>
   </form>
@@ -187,44 +184,36 @@
 
 <div id="toast" role="status" hidden></div>
 
+<script src="three-0.160.0.min.js"></script>
+<script src="house.js"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
   // Everything typed by people goes in as text, never as markup
   const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null && k !== '')); return e; };
 
-  // ---- Areas and the drawing ----
-  // [id, name, short name on the drawing, wall path, label x, label y, badge x, things in the room]
-  const AREAS = [
-    ['roof', 'Roof & attic', 'Roof', 'M128 128 L320 22 L512 128Z', 296, 84, 320, '<path d="M250 128v-26h38v26zM356 128v-20h52v20z"/>'],
-    ['bedrooms', 'Bedrooms', 'Bedrooms', 'M150 128H332V226H150Z', 162, 154, 312, '<path d="M168 180h12v18h96q18 0 18 14v14h-10v-8H178v8h-10zM184 186h28v10h-28z"/>'],
-    ['bathroom', 'Bathroom', 'Bath', 'M332 128H490V226H332Z', 344, 154, 470, '<path d="M352 188h92v8q0 22-18 22h-56q-18 0-18-22zM362 218h8v8h-8zM426 218h8v8h-8zM434 164h6v24h-6zM420 164h20v6h-20z"/>'],
-    ['living', 'Living areas', 'Living', 'M150 226H320V328H150Z', 162, 252, 300, '<path d="M166 292q0-10 10-10h4v18h80v-18h4q10 0 10 10v30H166zM184 272h72v26h-72zM294 280h4v42h8v6h-20v-6h8zM282 280l6-20h16l6 20z"/>'],
-    ['kitchen', 'Kitchen', 'Kitchen', 'M320 226H490V328H320Z', 332, 252, 470, '<path d="M334 264h40v64h-40zM382 288h96v40h-96zM404 274h26v14h-26zM430 278h12v4h-12z"/><path d="M366 272v14M366 296v18" stroke="#fff8" stroke-width="3"/>'],
-    ['basement', 'Basement & utilities', 'Basement', 'M150 328H490V426H150Z', 162, 354, 470, '<path d="M348 356q0-10 18-10t18 10v62h-36zM362 328h6v20h-6zM400 362h42v56h-42zM414 328h12v34h-12zM184 382h40v36h-40zM232 382h40v36h-40z"/><circle cx="204" cy="401" r="10" fill="#fff6"/><circle cx="252" cy="401" r="10" fill="#fff6"/>'],
-    ['garage', 'Garage', 'Garage', 'M490 236L620 256V328H490Z', 502, 274, 602, '<path d="M506 306l12-4 12-16h38l16 16 16 4v14h-94z"/><circle cx="528" cy="320" r="8"/><circle cx="582" cy="320" r="8"/>'],
-    ['yard', 'Yard & exterior', 'Yard', 'M14 214H134V328H14Z', 54, 240, 116, ''],
-  ];
-  const NAMES = Object.fromEntries([['house', 'Whole house'], ...AREAS.map((a) => [a[0], a[1]])]);
-
-  $('house').innerHTML = `
-    <path d="M-2000 328H3000V1000H-2000Z" fill="#4c3b3d"/><path d="M-2000 328H3000V342H-2000Z" fill="#3f6b4a"/>
-    <path d="M400 34h30v60h-30z" fill="#7c3a33"/><path d="M394 26h42v10h-42z" fill="#94483e"/>` +
-    AREAS.map(([id, name, short, wall, x, y, bx, things]) => `<g class="room" id="r-${id}" tabindex="0" role="button" data-area="${id}">
-      ${id === 'yard'
-        ? '<path class="wall" d="M14 214H134V328H14Z" style="fill:transparent;stroke:transparent"/><path d="M70 262h10v66H70z" fill="#5c3a33"/><path class="leaf" d="M75 196c30 0 46 22 40 42 14 20-6 42-28 38-12 10-32 8-38-2-24 0-34-24-20-40-4-22 18-40 46-38z" fill="#37604b"/><path d="M10 296h8v32h-8zM30 296h8v32h-8zM108 296h8v32h-8zM128 296h8v32h-8zM6 304h134v6H6z" fill="#e9dccb"/>'
-        : `<path class="wall" d="${wall}"/><g class="things">${things}</g>`}
-      <text x="${x}" y="${y}" class="lab">${short}</text>
-      <g class="count"><circle class="badge" cx="${bx}" cy="${y - 7}" r="14"/><text class="n" x="${bx}" y="${y}"></text></g></g>`).join('') +
-    '<path d="M112 134L320 20L528 134" fill="none" stroke="#94483e" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><path d="M486 230L628 252" stroke="#94483e" stroke-width="11" stroke-linecap="round"/>';
-
-  for (const [id, name] of Object.entries(NAMES)) {
-    $('area').append(new Option(name, id));
-    $('e-area').append(new Option(name, id));
+  // ---- Areas: id, name, short name on the model ----
+  const AREAS = [['house', 'Whole house', 'Whole house'], ['roof', 'Roof & attic', 'Roof'], ['bedrooms', 'Bedrooms', 'Bedrooms'], ['bathroom', 'Bathroom', 'Bath'], ['living', 'Living areas', 'Living'],
+    ['kitchen', 'Kitchen', 'Kitchen'], ['basement', 'Basement & utilities', 'Basement'], ['garage', 'Garage', 'Garage'], ['yard', 'Yard & exterior', 'Yard']];
+  const NAMES = Object.fromEntries(AREAS);
+  for (const [id, name] of AREAS) $('e-area').append(new Option(name, id));
+  const pins = AREAS.map(([id, , short]) => {
+    const p = el('button', { className: 'pin', onclick: () => pick(id) }, short, el('b'));
+    $('pins').append(p);
+    return [id, p];
+  });
+  let model = null;
+  try {
+    model = window.createHouse($('house'), {
+      onPick: (id) => pick(id),
+      onMove: () => { if (!area) for (const [id, p] of pins) { let [x, y] = model.project(id); const half = p.offsetWidth / 2 + 6; x = Math.min($('house').clientWidth - half, Math.max(half, x)); p.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; } },
+    });
+  } catch (e) { // no 3D on this device: the areas become plain buttons
+    console.error(e);
+    $('stage').classList.add('nogl');
   }
-  $('area').prepend(new Option('All areas', ''));
 
-  // ---- Common tasks: [name, area, every, unit, month it belongs in or 0, what you need, notes] ----
+  // ---- Ideas: [name, area, every (0 = anytime), unit, month it belongs in or 0, what you need, notes, 1 for an improvement] ----
   const COMMON = [
     ['Test smoke and carbon monoxide alarms', 'house', 1, 'month', 0, '', 'Press the test button on each one. Replace a smoke alarm 10 years after the date on its back.'],
     ['Replace smoke alarm batteries', 'house', 1, 'year', 11, 'Batteries', 'Skip any with a sealed 10-year battery.'],
@@ -238,6 +227,7 @@
     ['Clean the bathroom exhaust fans', 'bathroom', 6, 'month', 0, '', ''],
     ['Check caulk and grout', 'bathroom', 1, 'year', 0, 'Bathroom caulk', ''],
     ['Clean ceiling fans', 'living', 3, 'month', 0, '', ''],
+    ['Clean the oven', 'kitchen', 3, 'month', 0, 'Oven cleaner or baking soda', ''],
     ['Clean the range hood filter', 'kitchen', 3, 'month', 0, 'Degreaser', ''],
     ['Vacuum the refrigerator coils', 'kitchen', 1, 'year', 0, 'Coil brush', ''],
     ['Clean the dishwasher filter', 'kitchen', 1, 'month', 0, '', ''],
@@ -253,6 +243,22 @@
     ['Drain and shut off outdoor faucets', 'yard', 1, 'year', 10, '', ''],
     ['Trim branches away from the house', 'yard', 1, 'year', 3, 'Loppers', ''],
     ['Service the lawn mower', 'yard', 1, 'year', 3, 'Oil, spark plug', ''],
+    ['Deep clean the refrigerator', 'kitchen', 0, 'month', 0, '', ''],
+    ['Touch up scuffed paint', 'living', 0, 'month', 0, 'Matching paint, small brush', ''],
+    ['Declutter the closets', 'bedrooms', 0, 'month', 0, '', ''],
+    ['Organize the basement shelves', 'basement', 0, 'month', 0, 'Bins, labels', ''],
+    ['Sweep out the garage', 'garage', 0, 'month', 0, '', ''],
+    ['Add a smart thermostat', 'house', 0, 'month', 0, '', '', 1],
+    ['Add attic insulation', 'roof', 0, 'month', 0, '', '', 1],
+    ['Repaint the bedroom', 'bedrooms', 0, 'month', 0, 'Paint, rollers, tape', '', 1],
+    ['Install a new showerhead', 'bathroom', 0, 'month', 0, 'Showerhead, thread tape', '', 1],
+    ['Put up built-in shelves', 'living', 0, 'month', 0, '', '', 1],
+    ['Install under-cabinet lighting', 'kitchen', 0, 'month', 0, 'LED light strips', '', 1],
+    ['Install a tile backsplash', 'kitchen', 0, 'month', 0, 'Tile, thinset, grout', '', 1],
+    ['Seal the basement floor', 'basement', 0, 'month', 0, 'Epoxy floor kit', '', 1],
+    ['Add wall storage', 'garage', 0, 'month', 0, 'Track or pegboard', '', 1],
+    ['Plant a garden bed', 'yard', 0, 'month', 0, 'Soil, plants, edging', '', 1],
+    ['Add path lights', 'yard', 0, 'month', 0, '', '', 1],
   ];
 
   // ---- Dates: plain local YYYY-MM-DD strings ----
@@ -272,7 +278,7 @@
   const nice = (s) => day(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(s.slice(0, 4) !== today().slice(0, 4) && { year: 'numeric' }) });
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const money = (c) => (c / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
-  const repeat = (t) => (!t.every_n ? 'One time' : t.every_n === 1 ? `Every ${t.every_unit}` : `Every ${t.every_n} ${t.every_unit}s`);
+  const repeat = (t) => (!t.every_n ? (t.next_due ? 'One time' : 'Anytime') : t.every_n === 1 ? `Every ${t.every_unit}` : `Every ${t.every_n} ${t.every_unit}s`);
   function dueText(s) {
     const n = between(today(), s);
     return n < -1 ? `${-n} days overdue` : n === -1 ? '1 day overdue' : n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : n < 60 ? `In ${n} days` : `In ${Math.round(n / 30.4)} months`;
@@ -295,6 +301,8 @@
   let state = { tasks: [], log: [] };
   let view = 'todo';
   let area = '';
+  let kind = '';
+  let inside = false; // the model is opened up
   let current = null;
 
   async function load() {
@@ -311,78 +319,96 @@
   function showLogin() {
     for (const d of document.querySelectorAll('dialog[open]')) d.close();
     state = { tasks: [], log: [] };
+    if (area) { area = ''; model?.focus(''); }
     render();
     $('app').hidden = $('acts').hidden = true;
     $('login').hidden = false;
-    $('headline').textContent = 'What needs doing around the house';
+    $('headline').textContent = 'Welcome home';
     $('sub').textContent = '';
     $('pw').focus();
   }
 
   function render() {
     const soon = plus(today(), 7, 'day');
-    const late = state.tasks.filter((t) => t.next_due < today());
-    const week = state.tasks.filter((t) => t.next_due >= today() && t.next_due <= soon);
-    $('headline').textContent = !state.tasks.length ? 'Nothing on the list yet'
-      : late.length ? `${plural(late.length, 'task')} overdue` : week.length ? `${plural(week.length, 'task')} due this week` : 'All caught up';
-    const next = state.tasks.find((t) => t.next_due > soon);
-    $('sub').textContent = !state.tasks.length ? '' : late.length || week.length
-      ? `${late.length && week.length ? `${week.length} more due in the next 7 days. ` : ''}Rooms with the light on need something.`
-      : `Next up: ${next.title}, ${nice(next.next_due)}.`;
+    const mine = state.tasks.filter((t) => !area || t.area === area);
+    const late = mine.filter((t) => t.next_due && t.next_due < today()).length;
+    const week = mine.filter((t) => t.next_due >= today() && t.next_due <= soon).length;
+    const any = mine.filter((t) => !t.next_due).length;
+    const status = [late && `${late} overdue`, week && `${week} due this week`, any && `${any} to do anytime`].filter(Boolean).join(', ');
+    $('headline').textContent = area ? NAMES[area] : !state.tasks.length ? 'Nothing on the list yet' : late ? `${plural(late, 'thing')} overdue` : week ? `${week} due this week` : 'All caught up';
+    $('sub').textContent = area ? (status ? status[0].toUpperCase() + status.slice(1) : mine.length ? 'Nothing due soon' : 'Nothing on the list here yet')
+      : state.tasks.length ? 'Rooms with the lights on need something. Tap one to look inside.' : 'Tap a room for ideas, or pick from common tasks.';
 
-    for (const [id, name] of AREAS) {
-      const g = $('r-' + id);
-      const l = late.filter((t) => t.area === id).length;
-      const n = l + week.filter((t) => t.area === id).length;
-      g.classList.toggle('lit', n > 0 && id !== 'yard');
-      g.classList.toggle('late', l > 0);
-      g.classList.toggle('on', area === id);
-      g.querySelector('.count').style.display = n ? '' : 'none';
-      g.querySelector('.n').textContent = n;
-      g.setAttribute('aria-label', `${name}: ${n ? `${n} due${l ? `, ${l} overdue` : ''}` : 'nothing due'}`);
-      g.setAttribute('aria-pressed', area === id);
+    const lights = {};
+    for (const [id, p] of pins) {
+      const due = state.tasks.filter((t) => t.area === id && t.next_due && t.next_due <= soon);
+      const over = due.some((t) => t.next_due < today());
+      if (id !== 'house') lights[id] = due.length ? 1 : 0;
+      p.classList.toggle('late', over);
+      p.lastChild.textContent = due.length;
+      p.lastChild.hidden = !due.length;
+      p.setAttribute('aria-label', `${NAMES[id]}: ${due.length ? `${due.length} due${over ? ', some overdue' : ''}` : 'nothing due'}`);
     }
-    $('area').value = area;
+    if (area) lights[area] = 1; // looking into a room turns its lights on
+    model?.light(lights);
+    $('stage').classList.toggle('focused', !!area);
+    $('back').textContent = area ? 'Whole house view' : inside ? 'Close it up' : 'Look inside';
+    $('back').hidden = !model;
+    $('kind').value = kind;
     for (const v of ['todo', 'log']) $('tab-' + v).setAttribute('aria-selected', view === v);
     $('list').replaceChildren(...(view === 'todo' ? todo(soon) : history()));
   }
+  function pick(id) {
+    if ($('app').hidden || id === area) return;
+    area = id;
+    inside = false;
+    view = 'todo';
+    model?.focus(id === 'house' ? '' : id);
+    render();
+  }
 
   function todo(soon) {
-    if (!state.tasks.length) {
-      return [el('div', { className: 'empty' }, el('h3', { textContent: 'Start with the usual suspects' }),
-        el('p', { textContent: 'Pick from common tasks like furnace filters, gutters and smoke alarms, or add your own.' }),
-        el('button', { className: 'main', textContent: 'Pick from common tasks', onclick: openStarter }))];
-    }
     const month = plus(today(), 30, 'day');
-    const shown = state.tasks.filter((t) => !area || t.area === area);
-    if (!shown.length) return [el('p', { className: 'empty', textContent: `Nothing on the list for ${NAMES[area]}.` })];
-    return [
-      ['Overdue', (d) => d < today()],
+    const shown = state.tasks.filter((t) => (!area || t.area === area) && (!kind || t.kind === kind));
+    const out = [
+      ['Overdue', (d) => d && d < today()],
       ['Next 7 days', (d) => d >= today() && d <= soon],
       ['Next 30 days', (d) => d > soon && d <= month],
       ['Later', (d) => d > month],
+      ['Anytime', (d) => !d],
     ].flatMap(([name, test], i) => {
-      const rows = shown.filter((t) => test(t.next_due));
+      const rows = shown.filter((t) => test(t.next_due || ''));
       return rows.length ? [el('h3', { textContent: name, className: i ? '' : 'late' }), el('ul', { className: i ? '' : 'late' }, ...rows.map(taskRow))] : [];
     });
+    if (!out.length && state.tasks.length && !area) out.push(el('p', { className: 'empty', textContent: 'Nothing of this type yet.' }));
+    if (area) {
+      const have = new Set(state.tasks.map((t) => t.title.toLowerCase()));
+      const ideas = COMMON.filter((c) => c[1] === area && (!kind || kind === (c[7] ? 'improvement' : 'maintenance')) && !have.has(c[0].toLowerCase()));
+      if (ideas.length) out.push(el('h3', { textContent: 'Ideas' }), el('ul', {}, ...ideas.map((c) => el('li', {},
+        el('div', {}, c[0], meta({ every_n: c[2], every_unit: c[3], kind: c[7] ? 'improvement' : '' })),
+        el('button', { textContent: 'Add', ariaLabel: `Add: ${c[0]}`, onclick: (e) => { e.target.disabled = true; act(() => api('POST', 'tasks', { tasks: schedule([c]) }), `Added: ${c[0]}`); } })))));
+    }
+    return out;
   }
+  // The small line under a task: area when it isn't obvious, how often, and whether it's an improvement
+  const meta = (t, ...more) => el('small', {}, t.kind === 'improvement' ? el('span', { className: 'tag', textContent: 'Improvement · ' }) : '', [!area && NAMES[t.area], repeat(t), ...more].filter(Boolean).join(' · '));
   const taskRow = (t) => el('li', {},
     el('div', {}, el('button', { className: 'open', textContent: t.title, title: 'Open to edit', onclick: () => openEdit(t) }),
-      el('small', { textContent: `${NAMES[t.area] || NAMES.house} · ${repeat(t)}${t.last_done ? ` · last done ${nice(t.last_done)}` : ''}` }),
-      t.supplies && el('small', { textContent: `Need: ${t.supplies}` })),
-    el('div', { className: 'when' }, el('b', { textContent: dueText(t.next_due) }), ' ', el('small', { textContent: nice(t.next_due) })),
+      meta(t, t.last_done && `last done ${nice(t.last_done)}`),
+      t.supplies && el('small', { textContent: `Need: ${t.supplies}` }),
+      t.next_due && el('div', { className: 'when' }, el('b', { textContent: dueText(t.next_due) }), ' ', el('small', { textContent: nice(t.next_due) }))),
     el('button', { textContent: 'Done', ariaLabel: `Mark done: ${t.title}`, onclick: () => openDone(t) }));
 
   function history() {
-    const shown = state.log.filter((l) => !area || l.area === area);
+    const shown = state.log.filter((l) => (!area || l.area === area) && (!kind || l.kind === kind));
     if (!shown.length) return [el('p', { className: 'empty', textContent: 'Finished tasks show up here, with who did them and what they cost.' })];
     return [...new Set(shown.map((l) => l.done_on.slice(0, 4)))].flatMap((y) => {
       const rows = shown.filter((l) => l.done_on.startsWith(y));
       const spent = rows.reduce((s, l) => s + l.cost_cents, 0);
       return [el('h3', { textContent: y }), el('p', { textContent: `${plural(rows.length, 'job')} done${spent ? `, ${money(spent)} spent` : ''}`, style: 'margin:0 0 10px' }),
         el('ul', {}, ...rows.map((l) => el('li', {},
-          el('div', {}, el('b', { textContent: l.title }), el('small', { textContent: [NAMES[l.area] || NAMES.house, l.who].filter(Boolean).join(' · ') }), l.note && el('small', { textContent: l.note })),
-          el('div', { className: 'when' }, el('b', { textContent: nice(l.done_on) }), ' ', l.cost_cents ? el('small', { textContent: money(l.cost_cents) }) : ''),
+          el('div', {}, el('b', { textContent: l.title }), el('small', { textContent: [NAMES[l.area] || NAMES.house, l.who].filter(Boolean).join(' · ') }), l.note && el('small', { textContent: l.note }),
+            el('div', { className: 'when' }, el('b', { textContent: nice(l.done_on) }), ' ', l.cost_cents ? el('small', { textContent: money(l.cost_cents) }) : '')),
           el('button', { textContent: 'Remove', ariaLabel: `Remove from history: ${l.title}, ${nice(l.done_on)}`, onclick: () => confirm(`Remove "${l.title}" from history?`) && act(() => api('DELETE', 'log/' + l.id), 'Removed') }))))];
     });
   }
@@ -414,21 +440,35 @@
   }
   function show(id) { $(id).querySelector('.err').textContent = ''; $(id).showModal(); $(id).scrollTop = 0; }
 
+  // Only the fields that go with the chosen timing
+  function timing() {
+    const w = $('e-when').value;
+    $('e-rep').hidden = w !== 'repeat';
+    $('e-datebox').hidden = w === 'any';
+    $('e-n').required = w === 'repeat';
+    $('e-n').disabled = w !== 'repeat';
+    $('e-due').required = w !== 'any';
+  }
+  $('e-when').onchange = timing;
   function openEdit(t) {
     current = t;
-    $('edit-h').textContent = t ? 'Edit task' : 'Add a task';
+    $('edit-h').textContent = t ? 'Edit' : 'Add to the list';
     $('e-title').value = t?.title ?? '';
     $('e-area').value = t?.area ?? (area || 'house');
+    $('e-kind').value = t?.kind ?? (kind || 'maintenance');
+    $('e-when').value = !t || t.every_n ? 'repeat' : t.next_due ? 'once' : 'any';
     $('e-due').value = t?.next_due ?? today();
-    $('e-n').value = t?.every_n || '';
+    $('e-n').value = t?.every_n || 3;
     $('e-unit').value = t?.every_unit ?? 'month';
     $('e-sup').value = t?.supplies ?? '';
     $('e-notes').value = t?.notes ?? '';
     $('e-del').hidden = !t;
+    timing();
     show('edit');
   }
   onSubmit($('edit').querySelector('form'), async () => {
-    const task = { title: $('e-title').value, area: $('e-area').value, next_due: $('e-due').value, every_n: Number($('e-n').value) || 0, every_unit: $('e-unit').value, supplies: $('e-sup').value, notes: $('e-notes').value };
+    const w = $('e-when').value;
+    const task = { kind: $('e-kind').value, title: $('e-title').value, area: $('e-area').value, next_due: w === 'any' ? null : $('e-due').value, every_n: w === 'repeat' ? Number($('e-n').value) : 0, every_unit: $('e-unit').value, supplies: $('e-sup').value, notes: $('e-notes').value };
     await (current ? api('PATCH', 'tasks/' + current.id, task) : api('POST', 'tasks', task));
     toast(current ? 'Saved' : 'Added');
   });
@@ -439,14 +479,17 @@
   };
 
   const suggestNext = () => { if (current.every_n && $('d-on').value) $('d-next').value = plus($('d-on').value, current.every_n, current.every_unit); };
+  const remembered = () => { try { return localStorage.getItem('home-who') || ''; } catch { return ''; } };
   function openDone(t) {
     current = t;
     $('done-h').textContent = t.title;
     $('d-on').value = $('d-on').max = today();
-    $('d-who').value = localStorage.getItem('home-who') || '';
+    $('d-who').value = remembered();
     $('d-cost').value = $('d-note').value = $('d-next').value = '';
     $('d-nextbox').hidden = !t.every_n;
     $('d-next').required = !!t.every_n;
+    $('d-keepbox').hidden = !!t.next_due;
+    $('d-keep').checked = false;
     suggestNext();
     show('done');
   }
@@ -454,16 +497,33 @@
   onSubmit($('done').querySelector('form'), async () => {
     const who = $('d-who').value.trim();
     const title = current.title;
-    const { id } = await api('POST', `tasks/${current.id}/done`, { prev_due: current.next_due, done_on: $('d-on').value, next_due: current.every_n ? $('d-next').value : null, who, cost_cents: Math.round(Number($('d-cost').value) * 100), note: $('d-note').value });
-    localStorage.setItem('home-who', who);
+    const { id } = await api('POST', `tasks/${current.id}/done`, { prev_due: current.next_due, done_on: $('d-on').value, next_due: current.every_n ? $('d-next').value : null, who, keep: !current.next_due && $('d-keep').checked, cost_cents: Math.round(Number($('d-cost').value) * 100), note: $('d-note').value });
+    try { localStorage.setItem('home-who', who); } catch {}
     toast(`Done: ${title}`, () => act(() => api('DELETE', 'log/' + id), 'Undone'));
   });
 
+  // Turns ideas into tasks with a first due date
+  function schedule(list) {
+    let slot = 0;
+    return list.map(([title, where, every_n, every_unit, month, supplies, notes, better]) => {
+      // Seasonal tasks wait for their month; the rest come two a week, so they don't all land at once
+      let next_due = plus(today(), 3 + Math.floor(slot / 2) * 7 + (slot % 2) * 3, 'day');
+      if (!every_n) next_due = null;
+      else if (month) {
+        const y = Number(today().slice(0, 4));
+        const at = (year) => `${year}-${String(month).padStart(2, '0')}-01`;
+        next_due = at(y) >= today() ? at(y) : at(y + 1);
+        // Twice-a-year tasks may come round sooner, half a year before that month
+        while (plus(next_due, -every_n, every_unit) >= today()) next_due = plus(next_due, -every_n, every_unit);
+      } else slot++;
+      return { title, area: where, every_n, every_unit, next_due, supplies, notes, kind: better ? 'improvement' : 'maintenance' };
+    });
+  }
   function openStarter() {
     const have = new Set(state.tasks.map((t) => t.title.toLowerCase()));
     const left = COMMON.map((c, i) => [c, i]).filter(([c]) => !have.has(c[0].toLowerCase()));
     $('s-list').replaceChildren(...Object.entries(NAMES).flatMap(([id, name]) => {
-      const rows = left.filter(([c]) => c[1] === id);
+      const rows = left.filter(([c]) => c[1] === id && c[2]);
       return rows.length ? [el('h3', { textContent: name, style: 'margin:22px 0 6px;font-size:20px' }), ...rows.map(([c, i]) =>
         el('label', { className: 'pick' }, el('input', { type: 'checkbox', value: i, id: 's-' + i }), el('span', {}, c[0], el('small', { textContent: repeat({ every_n: c[2], every_unit: c[3] }) }))))] : [];
     }));
@@ -472,19 +532,7 @@
   onSubmit($('starter').querySelector('form'), async () => {
     const picked = [...$('s-list').querySelectorAll(':checked')].map((i) => COMMON[i.value]);
     if (!picked.length) throw new Error('Tick at least one task');
-    let slot = 0;
-    const tasks = picked.map(([title, where, every_n, every_unit, month, supplies, notes]) => {
-      // Seasonal tasks wait for their month; the rest come two a week, so they don't all land at once
-      let next_due = plus(today(), 3 + Math.floor(slot / 2) * 7 + (slot % 2) * 3, 'day');
-      if (month) {
-        const y = Number(today().slice(0, 4));
-        const at = (year) => `${year}-${String(month).padStart(2, '0')}-01`;
-        next_due = at(y) >= today() ? at(y) : at(y + 1);
-        // Twice-a-year tasks may come round sooner, half a year before that month
-        while (plus(next_due, -every_n, every_unit) >= today()) next_due = plus(next_due, -every_n, every_unit);
-      } else slot++;
-      return { title, area: where, every_n, every_unit, next_due, supplies, notes };
-    });
+    const tasks = schedule(picked);
     await api('POST', 'tasks', { tasks });
     toast(`${plural(tasks.length, 'task')} added`);
   });
@@ -493,14 +541,13 @@
   $('out').onclick = async () => { try { await api('POST', 'logout'); showLogin(); } catch (e) { toast(e.message); } };
   $('add').onclick = () => openEdit(null);
   $('ideas').onclick = openStarter;
-  $('area').onchange = () => { area = $('area').value; render(); };
+  $('kind').onchange = () => { kind = $('kind').value; render(); };
+  $('back').onclick = () => {
+    if (area) pick('');
+    else { inside = !inside; model.open(inside); render(); }
+  };
   for (const v of ['todo', 'log']) $('tab-' + v).onclick = () => { view = v; render(); };
   for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close();
-  for (const g of document.querySelectorAll('.room')) {
-    const pick = () => { area = area === g.dataset.area ? '' : g.dataset.area; render(); };
-    g.onclick = pick;
-    g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
-  }
   // Pick up changes made on another phone, and a new day, when the page comes back into view
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').hidden && !document.querySelector('dialog[open]')) load(); });
   load();

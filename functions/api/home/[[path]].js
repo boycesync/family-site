@@ -7,6 +7,7 @@ import { json, hmac, safeEqual, getCookie, clean } from '../[[path]].js';
 const COOKIE = 'home_session';
 const SESSION_SECONDS = 60 * 60 * 24 * 180; // 180 days
 const AREAS = ['house', 'roof', 'bedrooms', 'bathroom', 'living', 'kitchen', 'basement', 'garage', 'yard'];
+const KINDS = ['maintenance', 'improvement'];
 const UNITS = ['day', 'week', 'month', 'year'];
 const MAX_BULK = 60;
 const HISTORY_LIMIT = 1000;
@@ -50,7 +51,8 @@ function readTask(b) {
     AREAS.includes(b.area) ? b.area : 'house',
     every,
     UNITS.includes(b.every_unit) ? b.every_unit : 'month',
-    date(b.next_due, 'Next due'),
+    b.next_due || every ? date(b.next_due, 'Next due') : null, // no date and no repeat = do it anytime
+    KINDS.includes(b.kind) ? b.kind : 'maintenance',
     clean(b.supplies, 200),
     clean(b.notes, 1000),
   ];
@@ -65,6 +67,8 @@ async function createTables(db) {
       every_n INTEGER NOT NULL DEFAULT 0,
       every_unit TEXT NOT NULL DEFAULT 'month',
       next_due TEXT,
+      kind TEXT NOT NULL DEFAULT 'maintenance',
+      finished INTEGER NOT NULL DEFAULT 0,
       supplies TEXT NOT NULL DEFAULT '',
       notes TEXT NOT NULL DEFAULT '',
       created_at TEXT DEFAULT CURRENT_TIMESTAMP
@@ -75,6 +79,7 @@ async function createTables(db) {
       task_id INTEGER NOT NULL,
       title TEXT NOT NULL,
       area TEXT NOT NULL,
+      kind TEXT NOT NULL,
       done_on TEXT NOT NULL,
       who TEXT NOT NULL DEFAULT '',
       cost_cents INTEGER NOT NULL DEFAULT 0,
@@ -122,10 +127,10 @@ async function handle({ request, env, params }) {
   // ---- Read everything ----
   if (a === 'state' && method === 'GET') {
     const [tasks, log] = await db.batch([
-      db.prepare(`SELECT id, title, area, every_n, every_unit, next_due, supplies, notes,
+      db.prepare(`SELECT id, title, area, every_n, every_unit, next_due, kind, supplies, notes,
         (SELECT MAX(done_on) FROM home_log WHERE task_id = home_tasks.id) AS last_done
-        FROM home_tasks WHERE next_due IS NOT NULL ORDER BY next_due, id`),
-      db.prepare('SELECT id, task_id, title, area, done_on, who, cost_cents, note FROM home_log ORDER BY done_on DESC, id DESC LIMIT ?').bind(HISTORY_LIMIT),
+        FROM home_tasks WHERE finished = 0 ORDER BY next_due IS NULL, next_due, id`),
+      db.prepare('SELECT id, task_id, title, area, kind, done_on, who, cost_cents, note FROM home_log ORDER BY done_on DESC, id DESC LIMIT ?').bind(HISTORY_LIMIT),
     ]);
     return json({ tasks: tasks.results, log: log.results });
   }
@@ -134,13 +139,13 @@ async function handle({ request, env, params }) {
   if (a === 'tasks' && !id && method === 'POST') {
     const list = Array.isArray(body.tasks) ? body.tasks : [body];
     if (!list.length || list.length > MAX_BULK) return json({ error: `Add between 1 and ${MAX_BULK} tasks at a time` }, 400);
-    const insert = db.prepare('INSERT INTO home_tasks (title, area, every_n, every_unit, next_due, supplies, notes) VALUES (?,?,?,?,?,?,?)');
+    const insert = db.prepare('INSERT INTO home_tasks (title, area, every_n, every_unit, next_due, kind, supplies, notes) VALUES (?,?,?,?,?,?,?,?)');
     await db.batch(list.map((t) => insert.bind(...readTask(t || {}))));
     return json({ ok: true });
   }
   if (a === 'tasks' && id && !b && method === 'PATCH') {
     const r = await db
-      .prepare('UPDATE home_tasks SET title=?, area=?, every_n=?, every_unit=?, next_due=?, supplies=?, notes=? WHERE id=?')
+      .prepare('UPDATE home_tasks SET title=?, area=?, every_n=?, every_unit=?, next_due=?, kind=?, supplies=?, notes=? WHERE id=?')
       .bind(...readTask(body), num)
       .run();
     return r.meta.changes ? json({ ok: true }) : json({ error: 'That task no longer exists' }, 404);
@@ -153,19 +158,20 @@ async function handle({ request, env, params }) {
   // ---- Mark done ----
   if (a === 'tasks' && id && b === 'done' && method === 'POST') {
     const doneOn = date(body.done_on, 'Done on');
-    const was = date(body.prev_due, 'The task');
-    const next = body.next_due ? date(body.next_due, 'Next due') : null; // null finishes a one-time task
+    const was = body.prev_due ? date(body.prev_due, 'The task') : null;
+    const next = body.next_due ? date(body.next_due, 'Next due') : null;
+    const finished = !next && !body.keep ? 1 : 0; // keep leaves an anytime task on the list
     const cost = Math.round(Number(body.cost_cents) || 0);
     if (cost < 0 || cost > 1e9) return json({ error: 'That cost is out of range' }, 400);
-    // Both only apply if the due date is still the one the person saw, so two people can't log the same job twice
+    // Both only apply if the task is still as the person saw it, so two people can't log the same job twice
     const [logged] = await db.batch([
       db
         .prepare(
-          `INSERT INTO home_log (task_id, title, area, done_on, who, cost_cents, note, prev_due, new_due)
-           SELECT id, title, area, ?3, ?4, ?5, ?6, next_due, ?7 FROM home_tasks WHERE id = ?1 AND next_due = ?2`
+          `INSERT INTO home_log (task_id, title, area, kind, done_on, who, cost_cents, note, prev_due, new_due)
+           SELECT id, title, area, kind, ?3, ?4, ?5, ?6, next_due, ?7 FROM home_tasks WHERE id = ?1 AND next_due IS ?2 AND finished = 0`
         )
         .bind(num, was, doneOn, clean(body.who, 60), cost, clean(body.note, 500), next),
-      db.prepare('UPDATE home_tasks SET next_due = ?3 WHERE id = ?1 AND next_due = ?2').bind(num, was, next),
+      db.prepare('UPDATE home_tasks SET next_due = ?3, finished = ?4 WHERE id = ?1 AND next_due IS ?2 AND finished = 0').bind(num, was, next, finished),
     ]);
     if (!logged.meta.changes) return json({ error: 'Someone else just updated that task. Check it and try again.' }, 409);
     return json({ id: logged.meta.last_row_id });
@@ -177,7 +183,7 @@ async function handle({ request, env, params }) {
     await db.batch([
       db
         .prepare(
-          `UPDATE home_tasks SET next_due = (SELECT prev_due FROM home_log WHERE id = ?1)
+          `UPDATE home_tasks SET finished = 0, next_due = (SELECT prev_due FROM home_log WHERE id = ?1)
            WHERE id = (SELECT task_id FROM home_log WHERE id = ?1)
              AND next_due IS (SELECT new_due FROM home_log WHERE id = ?1)
              AND ?1 = (SELECT MAX(id) FROM home_log WHERE task_id = home_tasks.id)`
